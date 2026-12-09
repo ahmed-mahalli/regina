@@ -1,5 +1,5 @@
 /* ريجينا — service worker: يخلي المتجر يفتح من غير نت ويثبت كتطبيق */
-var CACHE = "regina-v3";
+var CACHE = "regina-v4";
 var ASSETS = [
   "./",
   "./index.html",
