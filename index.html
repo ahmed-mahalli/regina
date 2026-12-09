@@ -554,7 +554,7 @@ footer .fine{margin-top:18px;padding-top:14px;border-top:1px solid rgba(233,214,
   document.getElementById("yr").textContent = new Date().getFullYear();
   if(SITE.address) document.getElementById("fAddress").textContent = SITE.address;
   if(SITE.hours) document.getElementById("fHours").textContent = SITE.hours;
-  if(SITE.whatsapp) document.getElementById("fWhats").textContent = "واتساب: " + SITE.whatsapp;
+  if(SITE.whatsapp) document.getElementById("fWhats").textContent = "واتساب: " + ["01062947478"].concat(SITE.whatsapp2?["01559531237"]:[]).join(" / ");
 
   window.addEventListener("hashchange", render);
   render();
@@ -568,4 +568,4 @@ footer .fine{margin-top:18px;padding-top:14px;border-top:1px solid rgba(233,214,
 })();
 </script>
 </body>
-</html>
+    </html>
