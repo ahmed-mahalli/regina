@@ -6,7 +6,7 @@
 window.REGINA_CATALOG = {
 
   site: {
-    brand: "ريجينيا للأحذية",
+    brand: "ريجينا للأحذية",
     brandLatin: "Regina Shoes",
     tagline: "فخامة وراحة في كل خطوة",
     address: "شارع البطحة، قوص",
