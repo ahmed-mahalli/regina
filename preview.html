@@ -176,7 +176,7 @@ html.js .rv.in{opacity:1;transform:none}
 
 .ci{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(11,26,43,.08)}
 .ci:last-child{border-bottom:0}
-.ci .ph{width:64px;height:64px;border-radius:2px;background:var(--cream2) center/cover no-repeat;border:1px solid rgba(11,26,43,.08)}
+.ci .ph{width:64px;height:64px;border-radius:2px;background-color:var(--cream2);background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid rgba(11,26,43,.08)}
 .ci .nm{font-size:14px;font-weight:500;margin:0 0 4px;line-height:1.5}
 .ci .cl{font-size:12px;color:var(--muted);margin:0 0 8px}
 .ci .rw{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -339,8 +339,8 @@ document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
       return '<div class="ci"><span class="ph bg-i-' + key(p.imgs[0]) + '"></span><div>' +
         '<p class="nm">' + esc(p.name) + '</p>' +
         '<p class="cl">' + (it.color ? 'اللون: ' + esc(it.color) : 'اللون: يتأكد على واتساب') + '</p>' +
-        '<div class="rw"><span class="qty"><button type="button" data-m="' + i + '">−</button><span>' + it.qty +
-        '</span><button type="button" data-p="' + i + '">+</button></span>' +
+        '<div class="rw"><span class="qty"><button type="button" data-p="' + i + '">+</button><span>' + it.qty +
+        '</span><button type="button" data-m="' + i + '">−</button></span>' +
         '<button type="button" class="del" data-d="' + i + '">امسح</button></div></div></div>';
     }).join('');
 
