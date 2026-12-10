@@ -35,17 +35,17 @@ nav a:hover::after{transform:scaleX(1)}
 .btn.ghost{background:transparent;color:var(--navy)}
 .btn.ghost:hover{background:var(--navy);color:var(--cream)}
 /* hero */
-.hero{position:relative;height:min(78vh,660px);min-height:460px;overflow:hidden;background:var(--navy)}
+.hero{position:relative;overflow:hidden;background:var(--navy);display:flex;align-items:center}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
 .hero::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(11,26,43,.72) 0%,rgba(11,26,43,.25) 42%,rgba(11,26,43,.88) 100%)}
-.hero .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
-  justify-content:flex-end;padding-bottom:56px;color:var(--cream)}
-.hero h1{margin:0;font-size:clamp(38px,6vw,74px);font-weight:700;line-height:1.08;letter-spacing:-.01em}
-.hero .rule{width:74px;height:2px;background:var(--gold);margin:22px 0 18px}
-.hero p{margin:0;max-width:560px;font-size:clamp(15px,1.7vw,19px);color:#EDE6DA}
-.hero .cta{margin-top:28px;display:flex;gap:14px;flex-wrap:wrap}
-.hero .latin{font-size:12px;color:var(--gold-l);margin-bottom:14px}
+  background:linear-gradient(180deg,rgba(11,26,43,.78) 0%,rgba(11,26,43,.42) 45%,rgba(11,26,43,.9) 100%)}
+.hero .inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;
+  padding-block:clamp(52px,9vw,96px);color:var(--cream)}
+.hero .latin{display:block;direction:ltr;unicode-bidi:isolate;text-align:left;
+  font-size:11px;line-height:1.5;letter-spacing:.26em;color:var(--gold-l);margin:0 0 14px}
+.hero h1{margin:0;font-size:clamp(32px,8.6vw,64px);font-weight:700;line-height:1.18;letter-spacing:-.01em}
+.hero p{margin:16px 0 0;max-width:560px;font-size:clamp(14.5px,1.7vw,18px);line-height:1.85;color:#EDE6DA}
+.hero .cta{margin:24px 0 0;display:flex;gap:12px;flex-wrap:wrap}
 /* strip */
 .strip{background:var(--navy);color:#E8E0D2;border-top:1px solid rgba(201,162,39,.35)}
 .strip .in{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;padding:15px 0;font-size:13.5px}
@@ -129,7 +129,7 @@ html.js .rv.in{opacity:1;transform:none}
 .pdp .main{height:clamp(340px,52vw,620px);background-size:cover;background-position:center;background-color:var(--cream2)}
 .thumbs .t{display:block;width:88px;height:88px;background-size:cover;background-position:center;cursor:pointer;opacity:.6;border:1px solid transparent}
 .thumbs .t.on,.thumbs .t:hover{opacity:1;border-color:var(--gold)}
-.hero .soon{display:inline-block;align-self:flex-start;border:1px solid rgba(201,162,39,.75);color:#E6C766;font-size:12px;letter-spacing:.28em;padding:5px 16px;border-radius:2px;margin-bottom:16px}
+.hero .soon{display:inline-block;align-self:flex-start;margin:18px 0 0;border:1px solid rgba(201,162,39,.7);color:#E6C766;font-size:11.5px;line-height:1.6;letter-spacing:.24em;padding:5px 14px;border-radius:2px}
 </style>
 <link rel="stylesheet" href="c1.css">
 <link rel="stylesheet" href="c2.css">
@@ -145,9 +145,9 @@ html.js .rv.in{opacity:1;transform:none}
 <a class="btn" href="https://wa.me/201062947478?text=" target="_blank" rel="noopener">واتساب</a></div></header>
 <main id="home">
 <section class="hero"><div class="hero-bg bg-i-hero"></div><div class="wrap inner">
-<span class="soon">قريبًا</span>
-<span class="latin">Regina Shoes &mdash; Qous</span><h1>ريجينا للأحذية</h1><div class="rule"></div>
+<span class="latin">Regina Shoes &mdash; Qous</span><h1>ريجينا للأحذية</h1>
 <p>أحذية حريمي وأطفال وشنط، مختارة واحدة واحدة. اسأل عن أي موديل على واتساب، ونبعتلك المقاسات المتاحة.</p>
+<span class="soon">قريبًا</span>
 <div class="cta"><a class="btn" href="https://wa.me/201062947478?text=" target="_blank" rel="noopener">اسأل عن موديل</a><a class="btn ghost" href="#collection" style="border-color:rgba(251,247,241,.5);color:#FBF7F1">شوف المجموعة</a></div></div></section>
 <div class="offers"><div class="wrap in"><span class="orn"></span><span class="dot"></span><p>انتظروا العروض والخصومات</p><span class="dot"></span><span class="orn r"></span></div></div>
 <div class="strip"><div class="wrap in"><span><b>المحل:</b> شارع البطحه، قوص</span><span><b>الدفع:</b> كاش · انستا باي · محفظة موبايل</span><span><b>الطلب:</b> على واتساب</span></div></div>
