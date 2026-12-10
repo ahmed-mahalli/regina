@@ -212,12 +212,78 @@ html.js .rv.in{opacity:1;transform:none}
 <link rel="stylesheet" href="c4.css">
 <link rel="stylesheet" href="c5.css">
 <link rel="stylesheet" href="c6.css">
+<style>
+/* ===== app drawer (menu) ===== */
+.menubtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid rgba(11,26,43,.14);border-radius:12px;background:#fff;color:var(--navy);cursor:pointer;flex:none;transition:border-color .2s,color .2s}
+.menubtn:hover{border-color:var(--gold);color:#8a6d13}
+.menubtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.menubtn svg{width:18px;height:18px;display:block}
+.md-wrap{position:fixed;inset:0;z-index:150;pointer-events:none}
+.md-wrap.open{pointer-events:auto}
+.md-scrim{position:absolute;inset:0;background:rgba(11,26,43,.55);opacity:0;transition:opacity .28s ease}
+.md-wrap.open .md-scrim{opacity:1}
+.md-panel:focus{outline:none}
+.md-panel{position:absolute;top:0;right:0;bottom:0;width:min(320px,84vw);display:flex;flex-direction:column;background:linear-gradient(180deg,#0B1A2B,#132741);color:var(--cream);box-shadow:-20px 0 48px rgba(11,26,43,.32);transform:translateX(102%);transition:transform .3s cubic-bezier(.22,.61,.36,1)}
+.md-wrap.open .md-panel{transform:none}
+@media (prefers-reduced-motion:reduce){.md-panel,.md-scrim{transition:none}}
+.md-head{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;border-bottom:1px solid rgba(251,247,241,.12)}
+.md-head .mark{width:40px;height:40px;border-radius:11px;background-color:var(--cream);background-size:88%;background-repeat:no-repeat;background-position:center}
+.md-brand b{display:block;font-size:15.5px;font-weight:700;letter-spacing:.1px}
+.md-latin{display:block;font-size:9.5px;letter-spacing:.28em;color:var(--gold-l);margin-top:3px}
+.md-x{width:34px;height:34px;border:1px solid rgba(251,247,241,.18);border-radius:10px;background:transparent;color:var(--cream);font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-inline-start:auto}
+.md-x:hover{border-color:var(--gold-l);color:var(--gold-l)}
+.md-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.md-list{list-style:none;margin:0;padding:8px 8px 0;display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding-bottom:12px}
+.md-list[hidden]{display:none}
+.md-row{display:flex;align-items:center;gap:13px;width:100%;padding:13px 12px;border:0;border-radius:12px;background:transparent;color:var(--cream);font:inherit;font-size:15.5px;font-weight:600;text-align:start;cursor:pointer;transition:background .18s}
+.md-row+.md-row{margin-top:2px}
+.md-row:hover,.md-row:active{background:rgba(201,162,39,.15)}
+.md-row .ic{width:21px;height:21px;flex:none;color:var(--gold-l)}
+.md-row .tx{flex:1}
+.md-row .chev{color:rgba(251,247,241,.4);font-size:17px;line-height:1}
+.md-n{min-width:23px;height:23px;padding:0 7px;border-radius:12px;background:var(--gold);color:#241a06;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.md-n.zero{background:rgba(251,247,241,.14);color:rgba(251,247,241,.72)}
+.md-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(251,247,241,.1);font-size:11.5px;color:rgba(251,247,241,.55);display:flex;justify-content:space-between;gap:8px}
+.md-view{padding:2px 16px 24px}
+.md-view[hidden]{display:none}
+.md-back{display:inline-flex;align-items:center;gap:6px;margin:8px 0 6px;padding:6px 10px;border:0;border-radius:9px;background:transparent;color:var(--gold-l);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.md-back:hover{background:rgba(201,162,39,.12)}
+.md-vtitle{font-size:19px;font-weight:700;margin:0 0 14px}
+.md-card{border:1px solid rgba(251,247,241,.14);border-radius:14px;background:rgba(251,247,241,.05);padding:2px 14px;margin-bottom:14px}
+.md-kv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;font-size:14px}
+.md-kv+.md-kv{border-top:1px solid rgba(251,247,241,.1)}
+.md-kv span{color:rgba(251,247,241,.66)}
+.md-kv b{font-weight:700}
+.md-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 14px;border:1px solid var(--gold);border-radius:12px;background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#241a06;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;margin-bottom:12px}
+.md-btn:active{transform:translateY(1px)}
+.md-btn svg{width:18px;height:18px}
+.md-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border:1px solid rgba(251,247,241,.14);border-radius:12px;color:var(--cream);text-decoration:none;font-size:15px;font-weight:600;margin-bottom:10px;background:rgba(251,247,241,.04)}
+.md-link span{color:rgba(251,247,241,.55);font-size:12px;font-weight:500}
+.md-sec{margin-top:18px}
+.md-sec h4{margin:0 0 8px;font-size:13.5px;color:var(--gold-l)}
+.md-sec p,.md-sec li{font-size:13.5px;line-height:1.75;color:rgba(251,247,241,.82)}
+.md-sec ol{margin:0;padding-inline-start:18px}
+.md-sec li+li{margin-top:6px}
+.md-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);background:rgba(251,247,241,.97);color:#0B1A2B;font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:160;max-width:88vw;text-align:center}
+.md-toast.on{opacity:1;transform:translate(-50%,0)}
+/* very small phones: keep the header on one line with the menu button */
+@media (max-width:350px){
+  .hd{gap:8px}
+  .hd-actions{gap:6px}
+  .hd-actions .btn{padding-left:8px;padding-right:8px;font-size:12.5px}
+  .menubtn{width:36px;height:36px}
+  .menubtn svg{width:17px;height:17px}
+}
+.md-hint{margin-top:auto;padding:14px 12px 2px;border-top:1px solid rgba(251,247,241,.1);font-size:12.5px;line-height:1.7;color:rgba(251,247,241,.55)}
+.md-x:focus,.md-back:focus{outline:none}
+.md-x:focus-visible,.md-back:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
+</style>
 </head><body>
 <script>document.documentElement.classList.add("js")</script>
 <header><div class="wrap hd">
 <a class="brand" href="#"><span class="mark bg-i-mark"></span><span><b>ريجينا للأحذية</b><span class="latin">Regina Shoes</span></span></a>
 <nav><a href="#collection">المجموعة</a><a href="#about">عن المحل</a><a href="#contact">تواصل</a></nav>
-<span class="hd-actions"><a class="btn" href="https://wa.me/201062947478?text=" target="_blank" rel="noopener">واتساب</a><button class="cartbtn" id="cartOpen" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6h15l-1.6 9H7.5L6 6z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg><span class="lbl">السلة</span><span class="n" id="cartCount">0</span></button></span></div></header>
+<span class="hd-actions"><a class="btn" href="https://wa.me/201062947478?text=" target="_blank" rel="noopener">واتساب</a><button class="cartbtn" id="cartOpen" type="button" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6h15l-1.6 9H7.5L6 6z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg><span class="lbl">السلة</span><span class="n" id="cartCount">0</span></button><button class="menubtn" id="menuOpen" type="button" aria-label="القائمة" aria-controls="mDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div></header>
 <main id="home">
 <section class="hero"><div class="hero-bg bg-i-hero"></div><div class="wrap inner">
 <span class="latin">Regina Shoes &mdash; Qous</span><h1>ريجينا للأحذية</h1>
@@ -448,4 +514,212 @@ document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
 
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){});});}</script>
+<div class="md-wrap" id="mDrawer" aria-hidden="true">
+<div class="md-scrim" id="mdScrim"></div>
+<aside class="md-panel" id="mdPanel" role="dialog" aria-modal="true" aria-label="قائمة التطبيق" tabindex="-1">
+<div class="md-head">
+<span class="mark bg-i-mark" aria-hidden="true"></span>
+<div class="md-brand"><b>ريجينا للأحذية</b><span class="md-latin">REGINA SHOES</span></div>
+<button class="md-x" id="menuClose" type="button" aria-label="إغلاق القائمة">&times;</button>
+</div>
+<div class="md-body">
+<ul class="md-list" id="mdList">
+<li><button class="md-row" type="button" data-md="products">
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+<span class="tx">المنتجات</span><span class="chev">&lsaquo;</span></button></li>
+<li><button class="md-row" type="button" data-md="cart">
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6h15l-1.6 9H7.5L6 6z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+<span class="tx">السلة</span><span class="md-n zero" id="mdCartN">0</span></button></li>
+<li><button class="md-row" type="button" data-md="contact">
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h3l2 5-2.2 1.6a12 12 0 0 0 6.6 6.6L16 14l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 3 5.2 2 2 0 0 1 5 3z"/></svg>
+<span class="tx">اتصل بنا</span><span class="chev">&lsaquo;</span></button></li>
+<li><button class="md-row" type="button" data-md="settings">
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.7 6.7 5 5M19 19l-1.7-1.7M6.7 17.3 5 19M19 5l-1.7 1.7"/></svg>
+<span class="tx">الإعدادات</span><span class="chev">&lsaquo;</span></button></li>
+<li class="md-hint">أحذية حريمي وأطفال وشنط</li>
+</ul>
+<div class="md-view" id="mdContact" hidden>
+<button class="md-back" type="button" data-md-back>&rsaquo; رجوع</button>
+<h3 class="md-vtitle">اتصل بنا</h3>
+<a class="md-btn" href="https://wa.me/201062947478" target="_blank" rel="noopener">راسلنا على واتساب</a>
+<a class="md-link" href="tel:+201062947478"><span style="color:inherit;font-size:15px">01062947478</span><span>اتصال</span></a>
+<a class="md-link" href="tel:+201559531237"><span style="color:inherit;font-size:15px">01559531237</span><span>اتصال</span></a>
+<div class="md-card"><div class="md-kv"><span>العنوان</span><b>شارع البطحه، قوص</b></div></div>
+</div>
+<div class="md-view" id="mdSettings" hidden>
+<button class="md-back" type="button" data-md-back>&rsaquo; رجوع</button>
+<h3 class="md-vtitle">الإعدادات</h3>
+<div class="md-card">
+<div class="md-kv"><span>التطبيق</span><b>ريجينا للأحذية</b></div>
+<div class="md-kv"><span>الإصدار</span><b id="mdVer">1.0.0</b></div>
+</div>
+<button class="md-btn" type="button" id="mdShare">شارك التطبيق</button>
+<div class="md-sec">
+<h4>طريقة الطلب</h4>
+<ol>
+<li>اختار الموديل من المجموعة وضيفه للسلة.</li>
+<li>اكتب اسمك ورقمك وعنوانك، أو اختار «استلام من المحل».</li>
+<li>ابعت الطلب على واتساب، وهنأكدلك المقاس والسعر قبل الشحن.</li>
+</ol>
+<p style="margin:10px 0 0;color:rgba(251,247,241,.62)">الدفع عند الاستلام: كاش · انستا باي · محفظة موبايل.</p>
+</div>
+</div>
+</div>
+<div class="md-foot"><span>ريجينا للأحذية</span><span>نسخة <span id="mdVer2">1.0.0</span></span></div>
+</aside>
+</div>
+<div class="md-toast" id="mdToast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var VER = '1.0.0';
+  var SITE = 'https://ahmed-mahalli.github.io/regina/preview.html';
+  var wrap = document.getElementById('mDrawer');
+  var panel = document.getElementById('mdPanel');
+  var scrim = document.getElementById('mdScrim');
+  var openBtn = document.getElementById('menuOpen');
+  var closeBtn = document.getElementById('menuClose');
+  var list = document.getElementById('mdList');
+  var vContact = document.getElementById('mdContact');
+  var vSettings = document.getElementById('mdSettings');
+  var badge = document.getElementById('mdCartN');
+  var toastEl = document.getElementById('mdToast');
+  var isOpen = false, lastFocus = null, toastId = null;
+
+  function cartCount() {
+    var src = document.getElementById('cartCount');
+    var n = src ? parseInt(src.textContent || '0', 10) : 0;
+    return isNaN(n) ? 0 : n;
+  }
+  function setBadge() {
+    var n = cartCount();
+    badge.textContent = n;
+    if (n > 0) { badge.classList.remove('zero'); } else { badge.classList.add('zero'); }
+  }
+  function showList() {
+    list.hidden = false;
+    vContact.hidden = true;
+    vSettings.hidden = true;
+    var body = panel.querySelector('.md-body');
+    if (body) { body.scrollTop = 0; }
+  }
+  function openView(view) {
+    list.hidden = true;
+    vContact.hidden = view !== vContact;
+    vSettings.hidden = view !== vSettings;
+    var body = panel.querySelector('.md-body');
+    if (body) { body.scrollTop = 0; }
+    var back = view.querySelector('.md-back');
+    if (back) { back.focus(); }
+  }
+  function lockScroll() {
+    var sb = window.innerWidth - document.documentElement.clientWidth;
+    if (sb > 0) { document.body.style.paddingLeft = sb + 'px'; }
+    document.body.style.overflow = 'hidden';
+  }
+  function unlockScroll() {
+    document.body.style.overflow = '';
+    document.body.style.paddingLeft = '';
+  }
+  function open() {
+    if (isOpen) { return; }
+    isOpen = true;
+    lastFocus = document.activeElement;
+    setBadge();
+    showList();
+    wrap.classList.add('open');
+    wrap.setAttribute('aria-hidden', 'false');
+    openBtn.setAttribute('aria-expanded', 'true');
+    lockScroll();
+    try { history.pushState({ mdrawer: 1 }, ''); } catch (e) {}
+    setTimeout(function () { try { panel.focus(); } catch (e) {} }, 80);
+  }
+  function close(fromPop) {
+    if (!isOpen) { return; }
+    isOpen = false;
+    wrap.classList.remove('open');
+    wrap.setAttribute('aria-hidden', 'true');
+    openBtn.setAttribute('aria-expanded', 'false');
+    unlockScroll();
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    if (!fromPop && history.state && history.state.mdrawer) {
+      try { history.back(); } catch (e) {}
+    }
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastId);
+    toastId = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+  function goProducts() {
+    close();
+    setTimeout(function () {
+      if (location.hash !== '#collection') { location.hash = '#collection'; }
+      setTimeout(function () {
+        var el = document.getElementById('collection');
+        if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }, 80);
+    }, 170);
+  }
+  function goCart() {
+    close();
+    setTimeout(function () {
+      var b = document.getElementById('cartOpen');
+      if (b) { b.click(); }
+    }, 170);
+  }
+
+  openBtn.addEventListener('click', open);
+  closeBtn.addEventListener('click', function () { close(); });
+  scrim.addEventListener('click', function () { close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isOpen) { e.stopPropagation(); close(); }
+  }, true);
+  window.addEventListener('popstate', function () { if (isOpen) { close(true); } });
+
+  list.addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('.md-row') : null;
+    if (!row) { return; }
+    var act = row.getAttribute('data-md');
+    if (act === 'products') { goProducts(); }
+    else if (act === 'cart') { goCart(); }
+    else if (act === 'contact') { openView(vContact); }
+    else if (act === 'settings') { openView(vSettings); }
+  });
+  wrap.addEventListener('click', function (e) {
+    var back = e.target.closest ? e.target.closest('[data-md-back]') : null;
+    if (!back) { return; }
+    showList();
+    var first = list.querySelector('.md-row');
+    if (first) { first.focus(); }
+  });
+
+  document.getElementById('mdShare').addEventListener('click', function () {
+    var data = { title: 'ريجينا للأحذية', text: 'متجر ريجينا للأحذية', url: SITE };
+    if (navigator.share) {
+      navigator.share(data).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(SITE).then(function () {
+        toast('تم نسخ لينك الموقع');
+      }, function () {
+        toast(SITE);
+      });
+    } else {
+      toast(SITE);
+    }
+  });
+
+  var cc = document.getElementById('cartCount');
+  if (cc && window.MutationObserver) {
+    new MutationObserver(setBadge).observe(cc, { childList: true, characterData: true, subtree: true });
+  }
+  document.getElementById('mdVer').textContent = VER;
+  document.getElementById('mdVer2').textContent = VER;
+
+  if (location.hash === '#menu') { setTimeout(open, 150); }
+})();
+</script>
 </body></html>
