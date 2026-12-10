@@ -18,11 +18,12 @@ jobs:
           base64 -d icons_b64/i180.txt > regina_icon_180.png
           base64 -d icons_b64/i192.txt > regina_icon_192.png
           cat icons_b64/i512a.txt icons_b64/i512b.txt | base64 -d > regina_icon_512.png
+          cat icons_b64/m512a.txt icons_b64/m512b.txt | base64 -d > regina_icon_maskable_512.png
           ls -l regina_icon_*.png
       - name: Commit icons
         run: |
           git config user.name "regina-bot"
           git config user.email "regina-bot@users.noreply.github.com"
-          git add regina_icon_180.png regina_icon_192.png regina_icon_512.png
+          git add regina_icon_180.png regina_icon_192.png regina_icon_512.png regina_icon_maskable_512.png
           git commit -m "Add app icons" || echo "nothing to commit"
           git push
