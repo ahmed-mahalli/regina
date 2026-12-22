@@ -414,7 +414,7 @@ function show(){
     t.classList.add('on');
   };});
   const _bag=(p.group==='bags');const _sdt=document.getElementById('sizeDt'),_sdd=document.getElementById('sizeDd');if(_sdt&&_sdd){_sdt.style.display=_bag?'none':'';_sdd.style.display=_bag?'none':'';}
-  document.getElementById('waBtn').href=WA+encodeURIComponent('السلام عليكم، عايز أعرف سعر ومقاسات: '+p.name);
+  document.getElementById('waBtn').href=WA+encodeURIComponent((_bag?'السلام عليكم، عايز أعرف سعر: ':'السلام عليكم، عايز أعرف سعر ومقاسات: ')+p.name);
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',show);show();
