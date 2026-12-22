@@ -377,7 +377,7 @@ a,button,[role="button"]{touch-action:manipulation}
 <p style="font-size:13px;color:var(--muted);margin:0 0 26px"><a href="#">الرئيسية</a> / <a href="#">المجموعة</a> / <span id="crumb"></span></p>
 <div class="grid"><div class="gallery"><div class="main"><img id="mainImgEl" src="img/1787274716712.jpg" alt="" width="560" height="560" decoding="async"></div><div class="thumbs" id="thumbs"></div></div>
 <div><div class="kicker" id="grp"></div><h1 id="title"></h1><div id="colors" style="display:flex;gap:10px;flex-wrap:wrap"></div>
-<div class="rule"></div><dl><dt>المقاسات</dt><dd>عند التواصل</dd><dt>الدفع</dt><dd>كاش · انستا باي · محفظة موبايل</dd></dl>
+<div class="rule"></div><dl><dt id="sizeDt">المقاسات</dt><dd id="sizeDd">عند التواصل</dd><dt>الدفع</dt><dd>كاش · انستا باي · محفظة موبايل</dd></dl>
 <div class="price-slot"></div>
 <div class="actions"><button class="btn" id="addPdp" type="button" data-add="" data-color="">أضف للسلة</button><a class="btn" id="waBtn" href="https://wa.me/201062947478?text=" target="_blank" rel="noopener">اسأل عن السعر على واتساب</a><a class="btn ghost" href="#">رجوع للمجموعة</a></div>
 <p class="note">السعر والمقاسات بتتأكد على واتساب قبل الطلب. الصور من نفس الموديل عندنا في المحل.</p></div></div></div></main>
@@ -407,12 +407,13 @@ function show(){
   document.getElementById('addPdp').setAttribute('data-color',p.colors[0]||'');
   const mi=document.getElementById('mainImgEl');
   mi.src='img/'+key(p.imgs[0])+'.jpg'; mi.alt=p.name;
-  document.getElementById('thumbs').innerHTML=p.imgs.map((s,i)=>'<span class="t bg-i-'+key(s)+(i===0?' on':'')+'" data-k="'+key(s)+'"></span>').join('');
+  const th=document.getElementById('thumbs');if(!p.imgs||p.imgs.length<2){th.style.display='none';th.innerHTML='';}else{th.style.display='';th.innerHTML=p.imgs.map((s,i)=>'<img class="t'+(i===0?' on':'')+'" src="img/'+key(s)+'.jpg" alt="" data-k="'+key(s)+'">').join('');}
   document.querySelectorAll('#thumbs .t').forEach(function(t){t.onclick=function(){
     mi.src='img/'+t.dataset.k+'.jpg';
     document.querySelectorAll('#thumbs .t').forEach(function(x){x.classList.remove('on');});
     t.classList.add('on');
   };});
+  const _bag=(p.group==='bags');const _sdt=document.getElementById('sizeDt'),_sdd=document.getElementById('sizeDd');if(_sdt&&_sdd){_sdt.style.display=_bag?'none':'';_sdd.style.display=_bag?'none':'';}
   document.getElementById('waBtn').href=WA+encodeURIComponent('السلام عليكم، عايز أعرف سعر ومقاسات: '+p.name);
   window.scrollTo(0,0);
 }
