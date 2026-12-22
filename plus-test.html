@@ -879,9 +879,8 @@ document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
 (function () {
   var C = (typeof CAT !== 'undefined') ? CAT : null;
   if (!C || !C.items) return;
-  var CAT = C;
-  var byId = {}; CAT.items.forEach(function (i) { byId[i.id] = i; });
-  var gName = {}; (CAT.groups || []).forEach(function (g) { gName[g.id] = g.name; });
+  var byId = {}; C.items.forEach(function (i) { byId[i.id] = i; });
+  var gName = {}; (C.groups || []).forEach(function (g) { gName[g.id] = g.name; });
   var rows = [].slice.call(document.querySelectorAll('#rows article.row'));
   var sec = document.getElementById('collection');
   if (!sec || !rows.length) return;
@@ -925,9 +924,9 @@ document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
 
   var state = { g: 'all', q: '', fav: false };
   var chipDefs = [{ k: 'all', t: 'الكل' }];
-  (CAT.groups || []).forEach(function (g) { chipDefs.push({ k: g.id, t: g.name }); });
+  (C.groups || []).forEach(function (g) { chipDefs.push({ k: g.id, t: g.name }); });
   var colors = {};
-  CAT.items.forEach(function (i) { (i.colors || []).forEach(function (c) { colors[c] = 1; }); });
+  C.items.forEach(function (i) { (i.colors || []).forEach(function (c) { colors[c] = 1; }); });
   Object.keys(colors).slice(0, 8).forEach(function (c) { chipDefs.push({ k: 'c:' + c, t: c }); });
 
   var chips = document.getElementById('fchips');
@@ -996,7 +995,7 @@ document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
     };
     title.parentNode.insertBefore(sh, title.nextSibling);
 
-    var same = CAT.items.filter(function (x) { return x.group === p.group && x.id !== p.id; }).slice(0, 4);
+    var same = C.items.filter(function (x) { return x.group === p.group && x.id !== p.id; }).slice(0, 4);
     if (!same.length) return;
     var box = document.createElement('div');
     box.className = 'rel';
