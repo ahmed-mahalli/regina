@@ -1094,7 +1094,11 @@ __enhance();
     CAT.groups = d.groups || CAT.groups;
     CAT.items = d.items;
     (CAT.groups || []).forEach(function (g) { GNAME[g.id] = g.name; });
-    var vis = d.items.filter(function (x) { return !x.hidden; });
+    var GORD = { sneakers: 0, loafers: 1, boots: 2, bags: 3 };
+    var vis = d.items.filter(function (x) { return !x.hidden; })
+      .map(function (x, i) { return { x: x, i: i }; })
+      .sort(function (a, b) { var ra = GORD[a.x.group] == null ? 9 : GORD[a.x.group], rb = GORD[b.x.group] == null ? 9 : GORD[b.x.group]; return ra - rb || a.i - b.i; })
+      .map(function (o) { return o.x; });
     var rows = document.getElementById('rows');
     if (!rows) return;
     rows.innerHTML = vis.map(function (it, i) { return rowHtml(it, i + 1); }).join('');
