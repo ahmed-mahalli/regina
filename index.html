@@ -847,4 +847,190 @@ document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
 
 </script>
 <script src="check-regina.js"></script>
+<style>
+#fbar{position:sticky;top:62px;z-index:30;background:rgba(251,247,241,.96);backdrop-filter:blur(8px);border-bottom:1px solid rgba(11,26,43,.08);padding:10px 0 8px}
+#fbar .wrap{display:flex;flex-direction:column;gap:8px}
+#fsearch{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(11,26,43,.14);border-radius:12px;padding:9px 12px}
+#fsearch svg{width:16px;height:16px;flex:0 0 auto;stroke:#8a8f98}
+#fsearch input{border:0;outline:0;font:inherit;font-size:14px;width:100%;background:transparent;color:#0B1A2B}
+#fchips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#fchips::-webkit-scrollbar{display:none}
+#fchips button{flex:0 0 auto;font:inherit;font-size:12.5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(11,26,43,.16);background:#fff;color:#0B1A2B;cursor:pointer;white-space:nowrap}
+#fchips button.on{background:#0B1A2B;border-color:#0B1A2B;color:#F6E7C1}
+#fchips button.fav.on{background:#8a2432;border-color:#8a2432;color:#fff}
+#fcount{font-size:12px;color:#6b7280}
+#fempty{display:none;text-align:center;padding:36px 0;color:#6b7280;font-size:14px}
+.row .fav{position:absolute;top:10px;inset-inline-start:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(11,26,43,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2}
+.row .fav svg{width:18px;height:18px;fill:none;stroke:#8a2432;stroke-width:1.8}
+.row .fav.on svg{fill:#8a2432}
+.row{position:relative}
+.rel{margin-top:34px}
+.rel h2{font-size:18px;margin:0 0 14px}
+.rel .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.rel a{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(11,26,43,.08)}
+.rel img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.rel b{display:block;font-size:12.5px;font-weight:600;padding:8px 9px 10px;line-height:1.35}
+.sharebtn{display:inline-flex;align-items:center;gap:7px;margin:14px 0 0;background:#fff;border:1px solid rgba(11,26,43,.16);color:#0B1A2B;border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;cursor:pointer}
+.sharebtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+#coNote{width:100%;margin:10px 0 0;border:1px solid rgba(11,26,43,.16);border-radius:10px;padding:9px 11px;font:inherit;font-size:13.5px;min-height:56px;resize:vertical;background:#fff}
+@media(max-width:520px){.rel .grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>
+(function () {
+  var C = (typeof CAT !== 'undefined') ? CAT : null;
+  if (!C || !C.items) return;
+  var byId = {}; C.items.forEach(function (i) { byId[i.id] = i; });
+  var gName = {}; (C.groups || []).forEach(function (g) { gName[g.id] = g.name; });
+  var rows = [].slice.call(document.querySelectorAll('#rows article.row'));
+  var sec = document.getElementById('collection');
+  if (!sec || !rows.length) return;
+
+  /* ---- فلتر + بحث + مفضلة ---- */
+  var bar = document.createElement('div');
+  bar.id = 'fbar';
+  bar.innerHTML = '<div class="wrap">' +
+    '<div id="fsearch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
+    '<input id="fq" type="search" placeholder="دوّر على موديل… (شنطة، بوت، أبيض)" aria-label="بحث"></div>' +
+    '<div id="fchips"></div><div id="fcount"></div></div>';
+  var head = sec.querySelector('.sec-head');
+  head.parentNode.insertBefore(bar, head.nextSibling);
+  var rowsWrap = document.getElementById('rows');
+  var empty = document.createElement('p'); empty.id = 'fempty'; empty.textContent = 'مفيش موديل بالوصف ده — جرّب كلمة تانية.';
+  rowsWrap.parentNode.insertBefore(empty, rowsWrap.nextSibling);
+
+  var FAV = 'regina_favs_v1';
+  function favs() { try { return JSON.parse(localStorage.getItem(FAV) || '[]'); } catch (e) { return []; } }
+  function setFavs(a) { try { localStorage.setItem(FAV, JSON.stringify(a)); } catch (e) {} }
+  function isFav(id) { return favs().indexOf(id) > -1; }
+
+  rows.forEach(function (r) {
+    var add = r.querySelector('[data-add]');
+    var id = add ? add.getAttribute('data-add') : '';
+    var it = byId[id];
+    r.setAttribute('data-id', id);
+    if (it) { r.setAttribute('data-g', it.group); r.setAttribute('data-c', (it.colors || []).join('|')); }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'fav' + (isFav(id) ? ' on' : '');
+    b.setAttribute('aria-label', 'ضيف للمفضلة');
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>';
+    b.onclick = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var a = favs(), i = a.indexOf(id);
+      if (i > -1) { a.splice(i, 1); b.classList.remove('on'); } else { a.push(id); b.classList.add('on'); }
+      setFavs(a); apply();
+    };
+    r.appendChild(b);
+  });
+
+  var state = { g: 'all', q: '', fav: false };
+  var chipDefs = [{ k: 'all', t: 'الكل' }];
+  (C.groups || []).forEach(function (g) { chipDefs.push({ k: g.id, t: g.name }); });
+  var colors = {};
+  C.items.forEach(function (i) { (i.colors || []).forEach(function (c) { colors[c] = 1; }); });
+  Object.keys(colors).slice(0, 8).forEach(function (c) { chipDefs.push({ k: 'c:' + c, t: c }); });
+
+  var chips = document.getElementById('fchips');
+  var favChip = document.createElement('button');
+  favChip.type = 'button'; favChip.className = 'fav'; favChip.textContent = '♥ المفضلة';
+  chips.appendChild(favChip);
+  chipDefs.forEach(function (d) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = d.t; b.setAttribute('data-k', d.k);
+    if (d.k === 'all') b.className = 'on';
+    chips.appendChild(b);
+  });
+  chips.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b === favChip) {
+      state.fav = !state.fav; favChip.classList.toggle('on', state.fav);
+    } else {
+      var k = b.getAttribute('data-k');
+      if (k === 'all') { state.g = 'all'; state.q = ''; document.getElementById('fq').value = ''; }
+      else if (k.indexOf('c:') === 0) { state.q = k.slice(2); document.getElementById('fq').value = k.slice(2); }
+      else { state.g = k; }
+      [].forEach.call(chips.querySelectorAll('button'), function (x) { if (x !== favChip) x.classList.toggle('on', x === b); });
+    }
+    apply();
+  };
+  var timer;
+  document.getElementById('fq').oninput = function (e) {
+    var v = e.target.value.trim();
+    clearTimeout(timer); timer = setTimeout(function () { state.q = v; apply(); }, 120);
+  };
+
+  function apply() {
+    var q = state.q.trim().toLowerCase(), n = 0;
+    rows.forEach(function (r) {
+      var it = byId[r.getAttribute('data-id')] || {};
+      var hay = (it.name || '') + ' ' + (it.colors || []).join(' ') + ' ' + (gName[it.group] || '');
+      var ok = (state.g === 'all' || it.group === state.g) &&
+               (!q || hay.toLowerCase().indexOf(q) > -1) &&
+               (!state.fav || isFav(r.getAttribute('data-id')));
+      r.style.display = ok ? '' : 'none';
+      if (ok) n++;
+    });
+    document.getElementById('fcount').textContent = n + ' موديل' + (state.fav ? ' في المفضلة' : '');
+    empty.style.display = n ? 'none' : 'block';
+    rowsWrap.style.display = n ? '' : 'none';
+  }
+  apply();
+
+  /* ---- مشاركة + منتجات مشابهة في صفحة المنتج ---- */
+  var pdp = document.querySelector('.pdp');
+  function pdpExtras() {
+    var old = document.querySelector('.rel'); if (old) old.remove();
+    var oldS = document.querySelector('.sharebtn'); if (oldS) oldS.remove();
+    var m = (location.hash || '').match(/^#p=(.+)$/); if (!m) return;
+    var p = byId[m[1]]; if (!p) return;
+    var title = document.getElementById('title');
+    if (!title || !pdp) return;
+
+    var sh = document.createElement('button');
+    sh.type = 'button'; sh.className = 'sharebtn';
+    sh.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span>شارك الموديل</span>';
+    sh.onclick = function () {
+      var url = location.origin + location.pathname + '#p=' + p.id;
+      if (navigator.share) { navigator.share({ title: p.name + ' — ريجينا للأحذية', url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { sh.querySelector('span').textContent = 'اتنسخ اللينك'; setTimeout(function () { sh.querySelector('span').textContent = 'شارك الموديل'; }, 1800); }); }
+    };
+    title.parentNode.insertBefore(sh, title.nextSibling);
+
+    var same = C.items.filter(function (x) { return x.group === p.group && x.id !== p.id; }).slice(0, 4);
+    if (!same.length) return;
+    var box = document.createElement('div');
+    box.className = 'rel';
+    box.innerHTML = '<h2>موديلات تانية من ' + (gName[p.group] || 'المجموعة') + '</h2><div class="grid">' +
+      same.map(function (x) {
+        return '<a href="#p=' + x.id + '"><img src="img/' + x.imgs[0] + '" alt="' + x.name + '" width="300" height="300" loading="lazy" decoding="async"><b>' + x.name + '</b></a>';
+      }).join('') + '</div>';
+    pdp.querySelector('.wrap').appendChild(box);
+  }
+  window.addEventListener('hashchange', function () { setTimeout(pdpExtras, 30); });
+  setTimeout(pdpExtras, 60);
+
+  /* ---- ملاحظات على الطلب تدخل رسالة الواتساب ---- */
+  var NOTE = 'regina_note_v1';
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('#sendWa');
+    if (!a) return;
+    var n = (localStorage.getItem(NOTE) || '').trim();
+    if (!n) return;
+    e.preventDefault();
+    var href = a.getAttribute('href') || '';
+    var txt = decodeURIComponent((href.split('text=')[1] || ''));
+    txt += '\nملاحظات: ' + n;
+    window.open('https://wa.me/' + ((typeof WA_NUMBER !== 'undefined') ? WA_NUMBER : '201062947478') + '?text=' + encodeURIComponent(txt), '_blank');
+  }, true);
+  var cartBody = document.getElementById('cartBody');
+  if (cartBody) {
+    var ta = document.createElement('textarea');
+    ta.id = 'coNote'; ta.placeholder = 'ملاحظات على الطلب (اختياري) — مثال: محتاجة مقاس ٣٨';
+    ta.value = localStorage.getItem(NOTE) || '';
+    ta.oninput = function () { try { localStorage.setItem(NOTE, ta.value); } catch (err) {} };
+    var foot = document.getElementById('cartFoot');
+    if (foot) foot.parentNode.insertBefore(ta, foot);
+  }
+})();
+</script>
+
 </body></html>
