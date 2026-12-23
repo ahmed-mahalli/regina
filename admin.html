@@ -98,6 +98,7 @@ button.ghost{background:transparent}
 
 <div class="fab hidden" id="fab">
   <button class="gold" id="exportBtn">صدّر الملف</button>
+  <button class="primary" id="copyRows">انسخ الصفوف</button>
   <button class="primary hidden" id="publishBtn">انشر</button>
 </div>
 <div class="toast" id="toast"></div>
@@ -285,6 +286,29 @@ button.ghost{background:transparent}
     });
     return { version: 3, updated: new Date().toISOString().slice(0, 10), promo: draft.promo || { on: true, text: '' }, groups: draft.groups, items: items, images: images };
   }
+
+  $('copyRows').onclick = function () {
+    var head = ['id','name','category','colors','sizes','price','oldPrice','description','offerFrom','offerTo','visible'];
+    var lines = [head.join('\t')];
+    draft.items.forEach(function (x) {
+      var row = [x.id || '', (x.name || '').replace(/[\t\n]/g, ' '), x.group || '',
+        (x.colors || []).join(' | '), (x.sizes || []).join(' | '),
+        x.price == null ? '' : x.price, x.oldPrice == null ? '' : x.oldPrice,
+        (x.desc || '').replace(/[\t\n]/g, ' '), x.offerFrom || '', x.offerTo || '',
+        x.hidden ? 'لا' : 'نعم'];
+      lines.push(row.join('\t'));
+    });
+    var txt = lines.join('\n');
+    function done() { toast('الصفوف اتنسخت — افتح الشيت والزقها من الخانة A2'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t);
+      t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('مقدرتش أنسخ — جرّب من متصفح تاني'); }
+      document.body.removeChild(t);
+    }
+  };
 
   $('exportBtn').onclick = function () {
     var data = buildExport();

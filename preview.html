@@ -1058,6 +1058,61 @@ __enhance();
 <script>
 (function () {
   var GNAME = {};
+  var SHEET_CSV = '';   /* لينك الشيت المنشور CSV — بيتحط هنا */
+  var COLS = ['id','name','category','colors','sizes','price','oldPrice','description','offerFrom','offerTo','visible'];
+  function parseCsv(text) {
+    var rows = [], row = [], cur = '', q = false;
+    text = String(text || '').replace(/^\uFEFF/, '');
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (q) {
+        if (c === '"') { if (text.charAt(i + 1) === '"') { cur += '"'; i++; } else { q = false; } }
+        else { cur += c; }
+      } else {
+        if (c === '"') q = true;
+        else if (c === ',') { row.push(cur); cur = ''; }
+        else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+        else if (c === '\r') { }
+        else { cur += c; }
+      }
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function sheetItems(text, base) {
+    var rows = parseCsv(text);
+    if (rows.length < 2) return null;
+    var head = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var idx = {};
+    COLS.forEach(function (c) { idx[c] = head.indexOf(c.toLowerCase()); });
+    if (idx.id < 0 || idx.name < 0) return null;
+    var gmap = { sneakers: 'sneakers', loafers: 'loafers', boots: 'boots', bags: 'bags',
+      'سنيكرز': 'sneakers', 'لوفر ومول': 'loafers', 'لوفر': 'loafers', 'بوت': 'boots', 'شنط': 'bags', 'شنطة': 'bags' };
+    var byId = {};
+    (base.items || []).forEach(function (x) { byId[x.id] = x; });
+    var out = [];
+    rows.slice(1).forEach(function (r) {
+      function get(c) { var i = idx[c]; return i < 0 ? '' : String(r[i] == null ? '' : r[i]).trim(); }
+      var id = get('id');
+      if (!id) return;
+      var b = byId[id] || {};
+      function split(v) { return v ? v.split(/[|،,\/]/).map(function (t) { return t.trim(); }).filter(Boolean) : []; }
+      function num(v) { if (v === '') return null; var n = Number(String(v).replace(/[^0-9.\-]/g, '')); return (isFinite(n) && n > 0) ? n : null; }
+      var vis = get('visible').toLowerCase();
+      var cols = split(get('colors'));
+      out.push({
+        id: id, name: get('name') || b.name || id,
+        group: gmap[get('category').toLowerCase()] || b.group || 'sneakers',
+        colors: cols.length ? cols : (b.colors || []),
+        sizes: split(get('sizes')),
+        price: num(get('price')), oldPrice: num(get('oldPrice')),
+        desc: get('description'), offerFrom: get('offerFrom') || null, offerTo: get('offerTo') || null,
+        hidden: (vis === 'لا' || vis === 'no' || vis === 'false' || vis === '0' || vis === 'مخفي' || vis === 'hidden'),
+        imgs: (b.imgs && b.imgs.length) ? b.imgs : [(id + '.jpg')]
+      });
+    });
+    return out.length ? out : null;
+  }
   function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function money(n) { try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); } }
   function todayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -1156,7 +1211,18 @@ __enhance();
   window.addEventListener('hashchange', function () { setTimeout(decoratePdp, 60); });
 
   fetch('products.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { if (d && d.items && d.items.length) apply(d); })
+    .then(function (base) {
+      if (!base || !base.items || !base.items.length) return;
+      if (!SHEET_CSV) { apply(base); return; }
+      fetch(SHEET_CSV, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; })
+        .then(function (txt) {
+          var items = null;
+          try { items = txt ? sheetItems(txt, base) : null; } catch (e) { items = null; }
+          if (items && items.length >= Math.max(1, Math.floor(base.items.length * 0.5))) {
+            apply({ groups: base.groups, items: items, promo: base.promo });
+          } else { apply(base); }
+        });
+    })
     .catch(function () {});
 })();
 </script>
