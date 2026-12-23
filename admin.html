@@ -71,6 +71,11 @@ button.ghost{background:transparent}
     <label>الألوان (افصل بينهم بفاصلة)</label><input id="fColors" placeholder="بيج، بني">
     <label>المقاسات (افصل بينهم بفاصلة — سيبه فاضي لو مفيش)</label><input id="fSizes" placeholder="38، 39، 40">
     <label>السعر (اختياري — سيبه فاضي يبقى «السعر عند التواصل»)</label><input id="fPrice" inputmode="decimal" placeholder="">
+    <label>وصف المنتج (يظهر في صفحة المنتج — سيبه فاضي لو مش عايز)</label><textarea id="fDesc" rows="3" placeholder="مثال: جلد طبيعي، مقاس مريح، متوفر بأكثر من لون"></textarea>
+    <label>سعر قبل الخصم (اختياري)</label><input id="fOld" inputmode="decimal" placeholder="">
+    <label>نسبة الخصم ٪ (اختياري — بتتحسب لوحدها من السعرين)</label><input id="fDisc" inputmode="decimal" placeholder="20">
+    <div class="row"><div style="flex:1"><label>العرض من تاريخ</label><input id="fFrom" type="date"></div><div style="flex:1"><label>العرض لآخر تاريخ</label><input id="fTo" type="date"></div></div>
+    <p class="note">سيب التواريخ فاضية يبقى العرض شغّال على طول. لما التاريخ يخلص السعر يرجع لوحده.</p>
     <label>الصورة</label>
     <input id="fImg" type="file" accept="image/*" capture="environment">
     <div class="prev"><img id="fPrev" alt=""><span class="note" id="fImgNote">لازم صورة للمنتج الجديد</span></div>
@@ -80,6 +85,14 @@ button.ghost{background:transparent}
     </div>
   </div>
 
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <b>شريط العرض فوق الصفحة</b>
+      <label style="margin:0;display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" id="promoOn" style="width:auto;margin:0"> شغّال</label>
+    </div>
+    <input id="promoText" placeholder="انتظروا العروض والخصومات">
+    <p class="note">الكلام ده بيظهر زي ما بتكتبه فوق المتجر. لو قافل الشريط مش هيظهر خالص.</p>
+  </div>
   <div class="list" id="list"></div>
 </main>
 
@@ -98,6 +111,16 @@ button.ghost{background:transparent}
   function $(id) { return document.getElementById(id); }
   function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
   function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function offerOn(it) {
+    if (it.price == null || Number(it.price) <= 0) return false;
+    if (it.oldPrice == null || Number(it.oldPrice) <= Number(it.price)) return false;
+    var t = todayISO();
+    if (it.offerFrom && t < it.offerFrom) return false;
+    if (it.offerTo && t > it.offerTo) return false;
+    return true;
+  }
+  function discOf(it) { return Math.max(1, Math.round((1 - Number(it.price) / Number(it.oldPrice)) * 100)); }
   function save() { try { localStorage.setItem(KEY_DRAFT, JSON.stringify(draft)); } catch (e) { toast('المسودة كبيرة على التخزين — امسح صور قديمة'); } }
 
   /* ---------- قفل ---------- */
@@ -133,6 +156,9 @@ button.ghost{background:transparent}
       base = d || { version: 1, groups: [], items: [] };
       var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY_DRAFT) || 'null'); } catch (e) {}
       draft = saved || { version: 1, updated: base.updated || '', groups: base.groups || [], items: (base.items || []).map(function (x) { return Object.assign({}, x); }) };
+      if (!draft.promo) draft.promo = Object.assign({ on: true, text: '' }, (base.promo || {}));
+      $('promoOn').checked = draft.promo.on !== false;
+      $('promoText').value = draft.promo.text || '';
       var sel = $('fGroup'); sel.innerHTML = (draft.groups || []).map(function (g) { return '<option value="' + g.id + '">' + g.name + '</option>'; }).join('');
       render();
     });
@@ -148,7 +174,7 @@ button.ghost{background:transparent}
       return '<div class="item' + (x.hidden ? ' hid' : '') + '" data-i="' + gi + '">' +
         '<img src="' + (x._img || ('img/' + (x.imgs && x.imgs[0] || ''))) + '" alt="">' +
         '<div class="nm"><b>' + (x.name || '') + '</b><span>' + (x.price ? x.price + ' ج.م' : 'السعر عند التواصل') + (x.sizes && x.sizes.length ? ' · ' + x.sizes.join('، ') : '') + '</span></div>' +
-        (x.hidden ? '<span class="badge">مخفي</span>' : (x.price ? '<span class="badge p">بسعر</span>' : '<span class="badge n">عند التواصل</span>')) +
+        (x.hidden ? '<span class="badge">مخفي</span>' : (offerOn(x) ? '<span class="badge p">خصم ' + discOf(x) + '٪</span>' : (x.price ? '<span class="badge p">بسعر</span>' : '<span class="badge n">عند التواصل</span>'))) +
         '</div>';
     }).join('');
     [].forEach.call($('list').children, function (el) {
@@ -166,6 +192,11 @@ button.ghost{background:transparent}
     $('fColors').value = (it.colors || []).join('، ');
     $('fSizes').value = (it.sizes || []).join('، ');
     $('fPrice').value = (it.price == null ? '' : it.price);
+    $('fDesc').value = it.desc || '';
+    $('fOld').value = (it.oldPrice == null ? '' : it.oldPrice);
+    $('fDisc').value = (it.oldPrice && it.price ? discOf(it) : '');
+    $('fFrom').value = it.offerFrom || '';
+    $('fTo').value = it.offerTo || '';
     imgData = it._img || null;
     $('fPrev').src = imgData || ('img/' + ((it.imgs && it.imgs[0]) || ''));
     $('fImgNote').textContent = it.id ? 'غيّر الصورة لو حابب' : 'لازم صورة للمنتج الجديد';
@@ -205,6 +236,12 @@ button.ghost{background:transparent}
     it.sizes = $('fSizes').value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean);
     var pr = $('fPrice').value.trim();
     it.price = pr ? Number(pr) : null;
+    it.desc = $('fDesc').value.trim();
+    var ol = $('fOld').value.trim();
+    it.oldPrice = ol ? Number(ol) : null;
+    it.offerFrom = $('fFrom').value || null;
+    it.offerTo = $('fTo').value || null;
+    if (it.oldPrice != null && (it.price == null || it.oldPrice <= it.price)) { it.oldPrice = null; toast('سعر قبل الخصم لازم يكون أعلى من السعر الحالي'); }
     if (imgData) {
       it._img = imgData;
       it.imgs = it.imgs && it.imgs.length ? it.imgs : [('new-' + Date.now() + '.jpg')];
@@ -223,17 +260,30 @@ button.ghost{background:transparent}
   };
   $('edClose').onclick = function () { $('editor').classList.add('hidden'); };
   $('q').oninput = render;
-  $('addBtn').onclick = function () { editing = null; imgData = null; edit(null); $('fName').value = ''; $('fColors').value = ''; $('fSizes').value = ''; $('fPrice').value = ''; $('fPrev').src = ''; $('edTitle').textContent = 'منتج جديد'; };
+  $('addBtn').onclick = function () { editing = null; imgData = null; edit(null); $('fName').value = ''; $('fColors').value = ''; $('fSizes').value = ''; $('fPrice').value = ''; $('fDesc').value = ''; $('fOld').value = ''; $('fDisc').value = ''; $('fFrom').value = ''; $('fTo').value = ''; $('fPrev').src = ''; $('edTitle').textContent = 'منتج جديد'; };
+
+  /* ---------- حساب الخصم ---------- */
+  function num(id) { var v = $(id).value.trim(); return v ? Number(v) : null; }
+  $('fOld').oninput = $('fPrice').oninput = function () {
+    var pr = num('fPrice'), ol = num('fOld');
+    if (pr && ol && ol > pr) { $('fDisc').value = Math.round((1 - pr / ol) * 100); }
+  };
+  $('fDisc').oninput = function () {
+    var pr = num('fPrice'), d = num('fDisc');
+    if (pr && d && d > 0 && d < 100) { $('fOld').value = Math.round(pr / (1 - d / 100)); }
+  };
+  $('promoOn').onchange = function () { draft.promo = draft.promo || { on: true, text: '' }; draft.promo.on = $('promoOn').checked; save(); toast('اتحفظ في المسودة'); };
+  $('promoText').oninput = function () { draft.promo = draft.promo || { on: true, text: '' }; draft.promo.text = $('promoText').value; save(); };
 
   /* ---------- تصدير ملف واحد ---------- */
   function buildExport() {
     var images = {};
     var items = draft.items.map(function (x) {
-      var o = { id: x.id, name: x.name, group: x.group, colors: x.colors || [], sizes: x.sizes || [], price: x.price == null ? null : Number(x.price), imgs: (x.imgs || []).slice(), hidden: !!x.hidden };
+      var o = { id: x.id, name: x.name, group: x.group, colors: x.colors || [], sizes: x.sizes || [], price: x.price == null ? null : Number(x.price), oldPrice: x.oldPrice == null ? null : Number(x.oldPrice), desc: x.desc || '', offerFrom: x.offerFrom || null, offerTo: x.offerTo || null, imgs: (x.imgs || []).slice(), hidden: !!x.hidden };
       if (x._img) { var fn = (x.imgs && x.imgs[0]) || (x.id + '.jpg'); o.imgs = [fn]; images[fn] = x._img; }
       return o;
     });
-    return { version: 2, updated: new Date().toISOString().slice(0, 10), groups: draft.groups, items: items, images: images };
+    return { version: 3, updated: new Date().toISOString().slice(0, 10), promo: draft.promo || { on: true, text: '' }, groups: draft.groups, items: items, images: images };
   }
 
   $('exportBtn').onclick = function () {
