@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة تحكم ريجينا</title><meta name="theme-color" content="#0B1A2B">
+<link rel="icon" href="data:,">
+<style>
+:root{--navy:#0B1A2B;--gold:#C9A227;--goldl:#E6C766;--cream:#FBF7F1;--cream2:#F3EDE3;--ink:#0B1A2B;--muted:#6b7280;--red:#8a2432;--ok:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--cream);color:var(--ink);-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:var(--cream);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header b{font-size:15px}
+header .sp{margin-inline-start:auto;font-size:12px;color:var(--goldl)}
+main{padding:14px 14px 90px;max-width:720px;margin:0 auto}
+.card{background:#fff;border:1px solid rgba(11,26,43,.1);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1px solid rgba(11,26,43,.18);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(201,162,39,.45);border-color:var(--gold)}
+button{font:inherit;cursor:pointer;border-radius:11px;border:1px solid rgba(11,26,43,.18);background:#fff;padding:11px 14px;color:var(--ink)}
+button.primary{background:var(--navy);border-color:var(--navy);color:var(--goldl);font-weight:700}
+button.gold{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+button.danger{color:var(--red);border-color:rgba(138,36,50,.35)}
+button.ghost{background:transparent}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(11,26,43,.1);border-radius:12px;padding:8px}
+.item img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--cream2)}
+.item .nm{flex:1;min-width:0}
+.item .nm b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .nm span{font-size:11.5px;color:var(--muted)}
+.item.hid{opacity:.5}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--cream2);color:var(--muted)}
+.badge.p{background:#e8f3ec;color:var(--ok)}
+.badge.n{background:#f3ecdd;color:#8a6d13}
+.fab{position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.fab button{flex:1;padding:14px}
+.hidden{display:none!important}
+.pin{max-width:340px;margin:12vh auto;text-align:center}
+.pin input{text-align:center;letter-spacing:.4em;font-size:20px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.err{color:var(--red);font-size:12.5px;margin-top:8px}
+.toast{position:fixed;inset-inline:14px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--navy);color:var(--goldl);padding:12px 14px;border-radius:12px;font-size:13.5px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.prev{display:flex;gap:10px;align-items:center;margin-top:10px}
+.prev img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--cream2)}
+</style></head>
+<body>
+<header><b>لوحة تحكم ريجينا</b><span class="sp" id="hdrNote"></span></header>
+
+<section id="pinScreen" class="pin hidden">
+  <h3 id="pinTitle">ادخل الرقم السري</h3>
+  <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+  <div class="err" id="pinErr"></div>
+  <button class="primary" style="width:100%;margin-top:12px" id="pinGo">دخول</button>
+  <p class="note" style="margin-top:14px">الرقم ده بيحمي التعديل. مفيش حد يقدر يغيّر حاجة من غيره.</p>
+</section>
+
+<main id="app" class="hidden">
+  <div class="card">
+    <div class="row">
+      <input id="q" type="search" placeholder="دوّر على منتج…">
+      <button id="addBtn" class="gold" style="flex:0 0 auto">+ منتج</button>
+    </div>
+    <p class="note" id="stat"></p>
+  </div>
+
+  <div id="editor" class="card hidden">
+    <div class="row" style="justify-content:space-between"><b id="edTitle">منتج جديد</b><button class="ghost" id="edClose">إغلاق</button></div>
+    <label>اسم المنتج</label><input id="fName" placeholder="مثال: شنطة كتف بيج">
+    <label>القسم</label><select id="fGroup"></select>
+    <label>الألوان (افصل بينهم بفاصلة)</label><input id="fColors" placeholder="بيج، بني">
+    <label>المقاسات (افصل بينهم بفاصلة — سيبه فاضي لو مفيش)</label><input id="fSizes" placeholder="38، 39، 40">
+    <label>السعر (اختياري — سيبه فاضي يبقى «السعر عند التواصل»)</label><input id="fPrice" inputmode="decimal" placeholder="">
+    <label>الصورة</label>
+    <input id="fImg" type="file" accept="image/*" capture="environment">
+    <div class="prev"><img id="fPrev" alt=""><span class="note" id="fImgNote">لازم صورة للمنتج الجديد</span></div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="edSave">حفظ في المسودة</button>
+      <button class="danger" id="edDel">مسح المنتج</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</main>
+
+<div class="fab hidden" id="fab">
+  <button class="gold" id="exportBtn">صدّر الملف</button>
+  <button class="primary hidden" id="publishBtn">انشر</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var KEY_PIN = 'regina_admin_pin', KEY_DRAFT = 'regina_admin_draft', KEY_TOKEN = 'regina_gh_token';
+  var REPO = 'ahmed-mahalli/regina', BRANCH = 'main';
+  var base = null, draft = null, editing = null, imgData = null;
+
+  function $(id) { return document.getElementById(id); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
+  function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+  function save() { try { localStorage.setItem(KEY_DRAFT, JSON.stringify(draft)); } catch (e) { toast('المسودة كبيرة على التخزين — امسح صور قديمة'); } }
+
+  /* ---------- قفل ---------- */
+  function lockScreen() {
+    var has = localStorage.getItem(KEY_PIN);
+    $('pinScreen').classList.remove('hidden');
+    $('app').classList.add('hidden'); $('fab').classList.add('hidden');
+    $('pinTitle').textContent = has ? 'ادخل الرقم السري' : 'اختار رقم سري (٤ أرقام على الأقل)';
+    $('pinGo').onclick = function () {
+      var v = $('pinInput').value.trim();
+      if (v.length < 4) { $('pinErr').textContent = 'الرقم لازم ٤ أرقام على الأقل'; return; }
+      if (!has) {
+        sha(v).then(function (h) { localStorage.setItem(KEY_PIN, h); open(); });
+      } else {
+        sha(v).then(function (h) {
+          if (h === localStorage.getItem(KEY_PIN)) open();
+          else { $('pinErr').textContent = 'الرقم غلط'; }
+        });
+      }
+    };
+  }
+
+  function open() {
+    $('pinScreen').classList.add('hidden');
+    $('app').classList.remove('hidden'); $('fab').classList.remove('hidden');
+    if (localStorage.getItem(KEY_TOKEN)) { $('publishBtn').classList.remove('hidden'); $('hdrNote').textContent = 'النشر المباشر متاح'; }
+    load();
+  }
+
+  /* ---------- بيانات ---------- */
+  function load() {
+    fetch('products.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+      base = d || { version: 1, groups: [], items: [] };
+      var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY_DRAFT) || 'null'); } catch (e) {}
+      draft = saved || { version: 1, updated: base.updated || '', groups: base.groups || [], items: (base.items || []).map(function (x) { return Object.assign({}, x); }) };
+      var sel = $('fGroup'); sel.innerHTML = (draft.groups || []).map(function (g) { return '<option value="' + g.id + '">' + g.name + '</option>'; }).join('');
+      render();
+    });
+  }
+
+  function render() {
+    var q = ($('q').value || '').trim();
+    var items = draft.items;
+    var shown = items.filter(function (x) { return !q || (x.name || '').indexOf(q) > -1; });
+    $('stat').textContent = items.length + ' منتج · ظاهر ' + items.filter(function (x) { return !x.hidden; }).length + ' · ' + (localStorage.getItem(KEY_DRAFT) ? 'فيه تعديلات مش منشورة' : 'مفيش تعديلات');
+    $('list').innerHTML = shown.map(function (x, i) {
+      var gi = items.indexOf(x);
+      return '<div class="item' + (x.hidden ? ' hid' : '') + '" data-i="' + gi + '">' +
+        '<img src="' + (x._img || ('img/' + (x.imgs && x.imgs[0] || ''))) + '" alt="">' +
+        '<div class="nm"><b>' + (x.name || '') + '</b><span>' + (x.price ? x.price + ' ج.م' : 'السعر عند التواصل') + (x.sizes && x.sizes.length ? ' · ' + x.sizes.join('، ') : '') + '</span></div>' +
+        (x.hidden ? '<span class="badge">مخفي</span>' : (x.price ? '<span class="badge p">بسعر</span>' : '<span class="badge n">عند التواصل</span>')) +
+        '</div>';
+    }).join('');
+    [].forEach.call($('list').children, function (el) {
+      el.onclick = function () { edit(parseInt(el.getAttribute('data-i'), 10)); };
+    });
+  }
+
+  function edit(i) {
+    editing = i;
+    var it = draft.items[i];
+    $('editor').classList.remove('hidden');
+    $('edTitle').textContent = it.id ? 'تعديل: ' + it.name : 'منتج جديد';
+    $('fName').value = it.name || '';
+    $('fGroup').value = it.group || (draft.groups[0] || {}).id;
+    $('fColors').value = (it.colors || []).join('، ');
+    $('fSizes').value = (it.sizes || []).join('، ');
+    $('fPrice').value = (it.price == null ? '' : it.price);
+    imgData = it._img || null;
+    $('fPrev').src = imgData || ('img/' + ((it.imgs && it.imgs[0]) || ''));
+    $('fImgNote').textContent = it.id ? 'غيّر الصورة لو حابب' : 'لازم صورة للمنتج الجديد';
+    $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- ضغط الصورة ---------- */
+  $('fImg').onchange = function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var max = 1000, w = im.width, h = im.height;
+        if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+        else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        imgData = c.toDataURL('image/jpeg', 0.72);
+        $('fPrev').src = imgData;
+        var kb = Math.round(imgData.length * 0.75 / 1024);
+        $('fImgNote').textContent = 'الصورة اتضغطت: ' + w + '×' + h + ' · ~' + kb + ' كيلو';
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  };
+
+  /* ---------- حفظ ---------- */
+  $('edSave').onclick = function () {
+    var name = $('fName').value.trim();
+    if (!name) { toast('اكتب اسم المنتج'); return; }
+    var it = editing == null ? {} : draft.items[editing];
+    it.name = name;
+    it.group = $('fGroup').value;
+    it.colors = $('fColors').value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    it.sizes = $('fSizes').value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var pr = $('fPrice').value.trim();
+    it.price = pr ? Number(pr) : null;
+    if (imgData) {
+      it._img = imgData;
+      it.imgs = it.imgs && it.imgs.length ? it.imgs : [('new-' + Date.now() + '.jpg')];
+    }
+    if (!it.imgs || !it.imgs.length) { toast('لازم صورة'); return; }
+    if (editing == null) { it.id = 'n' + Date.now(); it.hidden = false; draft.items.push(it); }
+    else { draft.items[editing] = it; }
+    save(); render(); $('editor').classList.add('hidden');
+    toast('اتحفظ في المسودة — لسه مش منشور');
+  };
+
+  $('edDel').onclick = function () {
+    if (editing == null) { $('editor').classList.add('hidden'); return; }
+    if (!confirm('تمسح المنتج من المسودة؟')) return;
+    draft.items.splice(editing, 1); save(); render(); $('editor').classList.add('hidden'); toast('اتمسح من المسودة');
+  };
+  $('edClose').onclick = function () { $('editor').classList.add('hidden'); };
+  $('q').oninput = render;
+  $('addBtn').onclick = function () { editing = null; imgData = null; edit(null); $('fName').value = ''; $('fColors').value = ''; $('fSizes').value = ''; $('fPrice').value = ''; $('fPrev').src = ''; $('edTitle').textContent = 'منتج جديد'; };
+
+  /* ---------- تصدير ملف واحد ---------- */
+  function buildExport() {
+    var images = {};
+    var items = draft.items.map(function (x) {
+      var o = { id: x.id, name: x.name, group: x.group, colors: x.colors || [], sizes: x.sizes || [], price: x.price == null ? null : Number(x.price), imgs: (x.imgs || []).slice(), hidden: !!x.hidden };
+      if (x._img) { var fn = (x.imgs && x.imgs[0]) || (x.id + '.jpg'); o.imgs = [fn]; images[fn] = x._img; }
+      return o;
+    });
+    return { version: 2, updated: new Date().toISOString().slice(0, 10), groups: draft.groups, items: items, images: images };
+  }
+
+  $('exportBtn').onclick = function () {
+    var data = buildExport();
+    var json = JSON.stringify(data, null, 1);
+    var f = new File([json], 'regina-products-' + new Date().toISOString().slice(0, 10) + '.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: 'تحديث المتجر' }).catch(function () {});
+    } else {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+      toast('الملف اتنزل — ابعته على واتساب');
+    }
+  };
+
+  /* ---------- نشر مباشر (اختياري) ---------- */
+  function gh(path, method, body) {
+    var t = localStorage.getItem(KEY_TOKEN);
+    return fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
+      method: method, headers: { 'Authorization': 'token ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+  function b64(dataUrl) { return dataUrl.split(',')[1]; }
+
+  $('publishBtn').onclick = function () {
+    if (!localStorage.getItem(KEY_TOKEN)) { toast('مفيش توكن — استخدم «صدّر الملف»'); return; }
+    var d = buildExport(), imgs = d.images, keys = Object.keys(imgs), i = 0;
+    $('publishBtn').disabled = true; toast('بنشر…');
+    function next() {
+      if (i >= keys.length) return pubJson(d);
+      var k = keys[i++];
+      gh('img/' + k, 'PUT', { message: 'Store: image ' + k, content: b64(imgs[k]), branch: BRANCH })
+        .then(function (r) { if (r.ok) next(); else { toast('فشل رفع صورة: ' + (r.j.message || '')); $('publishBtn').disabled = false; } });
+    }
+    function pubJson(dd) {
+      var clean = { version: dd.version, updated: dd.updated, groups: dd.groups, items: dd.items };
+      gh('products.json', 'GET', undefined).then(function (r) { return r.ok ? r.j.sha : null; }).then(function (sha) {
+        var body = { message: 'Store: publish products', content: btoa(unescape(encodeURIComponent(JSON.stringify(clean, null, 1)))), branch: BRANCH };
+        if (sha) body.sha = sha;
+        return gh('products.json', 'PUT', body);
+      }).then(function (r) {
+        $('publishBtn').disabled = false;
+        if (r.ok) { localStorage.removeItem(KEY_DRAFT); toast('اتنشر — هيظهر للزباين في دقيقة'); setTimeout(function () { location.reload(); }, 1500); }
+        else toast('فشل النشر: ' + (r.j.message || ''));
+      });
+    }
+    keys.length ? next() : pubJson(d);
+  };
+
+  /* ---------- إعداد التوكن (رابط لمرة واحدة) ---------- */
+  (function () {
+    var m = location.hash.match(/setup=([^&]+)/);
+    if (m) {
+      localStorage.setItem(KEY_TOKEN, decodeURIComponent(m[1]));
+      history.replaceState(null, '', location.pathname);
+      document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:system-ui">تم حفظ التوكن على الجهاز ده. اقفل الصفحة وارجع للأدمن عادي.</div>';
+      return;
+    }
+    lockScreen();
+  })();
+})();
+</script>
+</body></html>
