@@ -1062,7 +1062,7 @@ __enhance();
     var price = (it.price != null && Number(it.price) > 0)
       ? '<span class="price">' + money(it.price) + ' ج.م</span>'
       : '<span class="ask">السعر عند التواصل</span>';
-    return '<article class="row rv' + flip + '" data-id="' + esc(it.id) + '" data-g="' + esc(it.group) + '" data-c="' + esc((it.colors || []).join('|')) + '">' +
+    return '<article class="row' + flip + '" data-id="' + esc(it.id) + '" data-g="' + esc(it.group) + '" data-c="' + esc((it.colors || []).join('|')) + '">' +
       '<a class="shot" href="#p=' + esc(it.id) + '"><img src="img/' + esc(it.imgs[0]) + '" alt="' + esc(it.name) + '" width="560" height="560" loading="lazy" decoding="async"></a>' +
       '<div class="info"><div class="idx">' + (n < 10 ? '0' + n : n) + ' — ' + esc(g) + '</div>' +
       '<h3><a href="#p=' + esc(it.id) + '">' + esc(it.name) + '</a></h3>' +
