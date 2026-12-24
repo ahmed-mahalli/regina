@@ -69,7 +69,7 @@ button.ghost{background:transparent}
     <label>اسم المنتج</label><input id="fName" placeholder="مثال: شنطة كتف بيج">
     <label>القسم</label><select id="fGroup"></select>
     <label>الألوان (افصل بينهم بفاصلة)</label><input id="fColors" placeholder="بيج، بني">
-    <label>المقاسات (افصل بينهم بفاصلة — سيبه فاضي لو مفيش)</label><input id="fSizes" placeholder="38، 39، 40">
+    <label>المقاسات (اكتبها بأي شكل: 38 | 39 | 40 أو 38,39,40 — سيبه فاضي لو مفيش)</label><input id="fSizes" placeholder="38 | 39 | 40">
     <label>السعر (اختياري — سيبه فاضي يبقى «السعر عند التواصل»)</label><input id="fPrice" inputmode="decimal" placeholder="">
     <label>وصف المنتج (يظهر في صفحة المنتج — سيبه فاضي لو مش عايز)</label><textarea id="fDesc" rows="3" placeholder="مثال: جلد طبيعي، مقاس مريح، متوفر بأكثر من لون"></textarea>
     <label>سعر قبل الخصم (اختياري)</label><input id="fOld" inputmode="decimal" placeholder="">
@@ -132,6 +132,15 @@ button.ghost{background:transparent}
     return true;
   }
   function discOf(it) { return Math.max(1, Math.round((1 - Number(it.price) / Number(it.oldPrice)) * 100)); }
+  function cleanList(v, isNum) {
+    var parts = String(v || '').split(/[،,|؛;\/\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var seen = {}, out = [];
+    parts.forEach(function (p) { if (!seen[p]) { seen[p] = 1; out.push(p); } });
+    if (isNum && out.length && out.every(function (p) { return /^[0-9]+(\.[0-9]+)?$/.test(p); })) {
+      out.sort(function (a, b) { return Number(a) - Number(b); });
+    }
+    return out;
+  }
   function save() { try { localStorage.setItem(KEY_DRAFT, JSON.stringify(draft)); } catch (e) { toast('المسودة كبيرة على التخزين — امسح صور قديمة'); } }
 
   /* ---------- قفل ---------- */
@@ -246,8 +255,8 @@ button.ghost{background:transparent}
     var it = editing == null ? {} : draft.items[editing];
     it.name = name;
     it.group = $('fGroup').value;
-    it.colors = $('fColors').value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean);
-    it.sizes = $('fSizes').value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    it.colors = cleanList($('fColors').value, false);
+    it.sizes = cleanList($('fSizes').value, true);
     var pr = $('fPrice').value.trim();
     it.price = pr ? Number(pr) : null;
     it.desc = $('fDesc').value.trim();
