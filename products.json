@@ -1,20 +1,9 @@
 {
- "version": 1,
- "updated": "2026-12-23",
- "site": {
-  "brand": "ريجينا للأحذية",
-  "latin": "REGINA SHOES",
-  "tagline": "أحذية حريمي وأطفال وشنط",
-  "address": "شارع البطحه، قوص",
-  "phones": [
-   "201062947478",
-   "201559531237"
-  ],
-  "pay": [
-   "كاش",
-   "انستا باي",
-   "محفظة موبايل"
-  ]
+ "version": 3,
+ "updated": "2026-12-24",
+ "promo": {
+  "on": true,
+  "text": ""
  },
  "groups": [
   {
@@ -45,6 +34,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg01.jpg"
    ],
@@ -59,6 +52,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg02.jpg"
    ],
@@ -73,6 +70,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg03.jpg"
    ],
@@ -87,6 +88,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg04.jpg"
    ],
@@ -101,6 +106,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg05.jpg"
    ],
@@ -115,6 +124,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg06.jpg"
    ],
@@ -129,6 +142,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg07.jpg"
    ],
@@ -143,6 +160,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg08.jpg"
    ],
@@ -157,6 +178,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg09.jpg"
    ],
@@ -171,6 +196,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg10.jpg"
    ],
@@ -185,6 +214,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg11.jpg"
    ],
@@ -199,6 +232,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg12.jpg"
    ],
@@ -213,6 +250,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg13.jpg"
    ],
@@ -227,6 +268,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg14.jpg"
    ],
@@ -241,6 +286,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg15.jpg"
    ],
@@ -255,6 +304,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg16.jpg"
    ],
@@ -269,6 +322,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg17.jpg"
    ],
@@ -283,6 +340,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg18.jpg"
    ],
@@ -297,6 +358,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg19.jpg"
    ],
@@ -311,6 +376,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg20.jpg"
    ],
@@ -325,6 +394,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg21.jpg"
    ],
@@ -339,6 +412,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg22.jpg"
    ],
@@ -353,6 +430,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg23.jpg"
    ],
@@ -367,6 +448,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg24.jpg"
    ],
@@ -381,6 +466,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg25.jpg"
    ],
@@ -394,7 +483,11 @@
     "أبيض"
    ],
    "sizes": [],
-   "price": null,
+   "price": 950,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg26.jpg"
    ],
@@ -410,6 +503,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg27.jpg"
    ],
@@ -425,6 +522,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg28.jpg"
    ],
@@ -440,6 +541,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg29.jpg"
    ],
@@ -454,6 +559,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg30.jpg"
    ],
@@ -469,6 +578,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg31.jpg"
    ],
@@ -483,6 +596,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg32.jpg"
    ],
@@ -498,6 +615,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg33.jpg"
    ],
@@ -513,6 +634,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg34.jpg"
    ],
@@ -528,6 +653,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg35.jpg"
    ],
@@ -543,6 +672,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg36.jpg"
    ],
@@ -558,6 +691,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg37.jpg"
    ],
@@ -573,6 +710,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg38.jpg"
    ],
@@ -588,6 +729,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg39.jpg"
    ],
@@ -603,6 +748,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg40.jpg"
    ],
@@ -617,6 +766,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg41.jpg"
    ],
@@ -632,6 +785,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg42.jpg"
    ],
@@ -647,6 +804,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg43.jpg"
    ],
@@ -662,6 +823,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg44.jpg"
    ],
@@ -677,6 +842,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg45.jpg"
    ],
@@ -692,6 +861,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg46.jpg"
    ],
@@ -707,6 +880,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg47.jpg"
    ],
@@ -722,6 +899,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg48.jpg"
    ],
@@ -737,6 +918,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg49.jpg"
    ],
@@ -751,6 +936,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg50.jpg"
    ],
@@ -765,6 +954,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg51.jpg"
    ],
@@ -779,6 +972,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg52.jpg"
    ],
@@ -793,6 +990,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg53.jpg"
    ],
@@ -808,6 +1009,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg54.jpg"
    ],
@@ -822,6 +1027,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg55.jpg"
    ],
@@ -837,6 +1046,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg56.jpg"
    ],
@@ -852,6 +1065,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg57.jpg"
    ],
@@ -866,6 +1083,10 @@
    ],
    "sizes": [],
    "price": null,
+   "oldPrice": null,
+   "desc": "",
+   "offerFrom": null,
+   "offerTo": null,
    "imgs": [
     "rg58.jpg"
    ],
