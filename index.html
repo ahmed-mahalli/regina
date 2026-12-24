@@ -1210,10 +1210,8 @@ __enhance();
   window.__decoratePdp = decoratePdp;
   window.addEventListener('hashchange', function () { setTimeout(decoratePdp, 60); });
 
-  fetch('products.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+  fetch('products.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     .then(function (base) {
-      if (!base || !base.items || !base.items.length) return;
-      if (!SHEET_CSV) { apply(base); return; }
       var KEY = 'regina_feed_v1';
       function readCache() {
         try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); return (c && c.items && c.items.length) ? c : null; } catch (e) { return null; }
@@ -1221,22 +1219,21 @@ __enhance();
       function saveCache(items, promo) {
         try { localStorage.setItem(KEY, JSON.stringify({ ts: new Date().toISOString(), items: items, promo: promo || null })); } catch (e) {}
       }
+      if (base && base.items && base.items.length) { apply(base); return; }
+      if (!SHEET_CSV) return;
+      var empty = { items: [] };
       fetch(SHEET_CSV, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; })
         .then(function (txt) {
           var items = null;
-          try { items = txt ? sheetItems(txt, base) : null; } catch (e) { items = null; }
-          if (items && items.length >= Math.max(1, Math.floor(base.items.length * 0.5))) {
-            saveCache(items, base.promo);
-            apply({ groups: base.groups, items: items, promo: base.promo });
+          try { items = txt ? sheetItems(txt, base || empty) : null; } catch (e) { items = null; }
+          var need = Math.max(1, Math.floor(((base && base.items ? base.items.length : 0)) * 0.5));
+          if (items && items.length >= need) {
+            saveCache(items, (base || {}).promo);
+            apply({ groups: (base || {}).groups || CAT.groups, items: items, promo: (base || {}).promo });
             return;
           }
           var cached = readCache();
-          if (cached) {
-            var have = {};
-            (base.items || []).forEach(function (x) { have[x.id] = x; });
-            cached.items.forEach(function (it) { if ((!it.imgs || !it.imgs.length) && have[it.id]) it.imgs = have[it.id].imgs; });
-            apply({ groups: base.groups, items: cached.items, promo: cached.promo || base.promo });
-          } else { apply(base); }
+          if (cached) { apply({ groups: (base || {}).groups || CAT.groups, items: cached.items, promo: cached.promo || (base || {}).promo }); }
         });
     })
     .catch(function () {});

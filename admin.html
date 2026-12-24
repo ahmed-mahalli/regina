@@ -93,12 +93,22 @@ button.ghost{background:transparent}
     <input id="promoText" placeholder="انتظروا العروض والخصومات">
     <p class="note">الكلام ده بيظهر زي ما بتكتبه فوق المتجر. لو قافل الشريط مش هيظهر خالص.</p>
   </div>
+  <div class="card" id="ghCard">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <b>ربط جيت هاب (مرة واحدة)</b><span class="note" id="ghState"></span>
+    </div>
+    <div id="ghSetup">
+      <input id="ghToken" type="password" placeholder="الصق المفتاح هنا" autocomplete="off">
+      <div class="row"><button class="primary" id="ghConnect">اربط</button><button class="ghost" id="ghForget">افصل المفتاح</button></div>
+      <p class="note">المفتاح بيتحفظ على الجهاز ده بس ومش بيتبعت لأي حد. لو ضاع، اعمله جديد من جيت هاب.</p>
+    </div>
+    <p class="note" id="ghMsg"></p>
+  </div>
   <div class="list" id="list"></div>
 </main>
 
 <div class="fab hidden" id="fab">
   <button class="gold" id="exportBtn">صدّر الملف</button>
-  <button class="primary" id="copyRows">انسخ الصفوف</button>
   <button class="primary hidden" id="publishBtn">انشر</button>
 </div>
 <div class="toast" id="toast"></div>
@@ -147,7 +157,9 @@ button.ghost{background:transparent}
   function open() {
     $('pinScreen').classList.add('hidden');
     $('app').classList.remove('hidden'); $('fab').classList.remove('hidden');
-    if (localStorage.getItem(KEY_TOKEN)) { $('publishBtn').classList.remove('hidden'); $('hdrNote').textContent = 'النشر المباشر متاح'; }
+    $('publishBtn').classList.remove('hidden');
+    $('hdrNote').textContent = localStorage.getItem(KEY_TOKEN) ? 'النشر المباشر متاح' : 'اربط جيت هاب عشان تنشر';
+    tokenUI();
     load();
   }
 
@@ -287,29 +299,6 @@ button.ghost{background:transparent}
     return { version: 3, updated: new Date().toISOString().slice(0, 10), promo: draft.promo || { on: true, text: '' }, groups: draft.groups, items: items, images: images };
   }
 
-  $('copyRows').onclick = function () {
-    var head = ['id','name','category','colors','sizes','price','oldPrice','description','offerFrom','offerTo','visible'];
-    var lines = [head.join('\t')];
-    draft.items.forEach(function (x) {
-      var row = [x.id || '', (x.name || '').replace(/[\t\n]/g, ' '), x.group || '',
-        (x.colors || []).join(' | '), (x.sizes || []).join(' | '),
-        x.price == null ? '' : x.price, x.oldPrice == null ? '' : x.oldPrice,
-        (x.desc || '').replace(/[\t\n]/g, ' '), x.offerFrom || '', x.offerTo || '',
-        x.hidden ? 'لا' : 'نعم'];
-      lines.push(row.join('\t'));
-    });
-    var txt = lines.join('\n');
-    function done() { toast('الصفوف اتنسخت — افتح الشيت والزقها من الخانة A2'); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(done).catch(function () { fallback(); });
-    } else { fallback(); }
-    function fallback() {
-      var t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t);
-      t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('مقدرتش أنسخ — جرّب من متصفح تاني'); }
-      document.body.removeChild(t);
-    }
-  };
-
   $('exportBtn').onclick = function () {
     var data = buildExport();
     var json = JSON.stringify(data, null, 1);
@@ -322,36 +311,83 @@ button.ghost{background:transparent}
     }
   };
 
-  /* ---------- نشر مباشر (اختياري) ---------- */
+  /* ---------- نشر مباشر ---------- */
+  var KEY_LAST = 'regina_last_pub';
   function gh(path, method, body) {
     var t = localStorage.getItem(KEY_TOKEN);
     return fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
-      method: method, headers: { 'Authorization': 'token ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+      method: method,
+      headers: { 'Authorization': 'token ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
+    }).catch(function () { return { ok: false, status: 0, j: {} }; });
+  }
+  function ghErr(r) {
+    if (!r) return 'النت قطع — جرّب تاني';
+    if (r.status === 0) return 'النت قطع — جرّب تاني';
+    if (r.status === 401) return 'المفتاح غلط أو انتهت صلاحيته';
+    if (r.status === 403) return 'المفتاح مش عنده صلاحية كتابة على ريبو regina';
+    if (r.status === 404) return 'مش لاقي الريبو — اتأكد إن المفتاح ليه صلاحية عليه';
+    if (r.status === 409) return 'حصل تعارض — جرّب تنشر تاني';
+    return 'فشل (' + r.status + ') — جرّب تاني';
   }
   function b64(dataUrl) { return dataUrl.split(',')[1]; }
+  function tokenUI() {
+    var t = localStorage.getItem(KEY_TOKEN);
+    $('ghSetup').style.display = t ? 'none' : '';
+    $('ghState').textContent = t ? 'مربوط ✓' : 'مش مربوط';
+    var last = localStorage.getItem(KEY_LAST);
+    $('ghMsg').textContent = last ? ('آخر نشر: ' + last) : '';
+  }
+  $('ghConnect').onclick = function () {
+    var v = $('ghToken').value.trim();
+    if (v.length < 20) { toast('المفتاح قصير — اتأكد إنك لصقت المفتاح كامل'); return; }
+    $('ghConnect').disabled = true; $('ghMsg').textContent = 'بنتأكد من المفتاح…';
+    fetch('https://api.github.com/repos/' + REPO, { headers: { 'Authorization': 'token ' + v, 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) {
+        $('ghConnect').disabled = false;
+        if (r.ok) {
+          localStorage.setItem(KEY_TOKEN, v); $('ghToken').value = ''; tokenUI();
+          toast('اتربط ✓ — زرار «انشر» شغال');
+        } else if (r.status === 401) { $('ghMsg').textContent = 'المفتاح غلط أو انتهت صلاحيته'; }
+        else if (r.status === 404) { $('ghMsg').textContent = 'المفتاح مش شايف ريبو regina — راجع صلاحياته'; }
+        else { $('ghMsg').textContent = 'مش عارف أتحقق (' + r.status + ')'; }
+      })
+      .catch(function () { $('ghConnect').disabled = false; $('ghMsg').textContent = 'النت قطع — جرّب تاني'; });
+  };
+  $('ghForget').onclick = function () {
+    if (!confirm('تفصل المفتاح من الجهاز ده؟')) return;
+    localStorage.removeItem(KEY_TOKEN); tokenUI(); toast('اتفصل — تقدر تلصق مفتاح جديد');
+  };
 
   $('publishBtn').onclick = function () {
-    if (!localStorage.getItem(KEY_TOKEN)) { toast('مفيش توكن — استخدم «صدّر الملف»'); return; }
-    var d = buildExport(), imgs = d.images, keys = Object.keys(imgs), i = 0;
-    $('publishBtn').disabled = true; toast('بنشر…');
+    if (!localStorage.getItem(KEY_TOKEN)) { $('ghCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('اربط جيت هاب الأول'); return; }
+    var btn = $('publishBtn'), d = buildExport(), imgs = d.images, keys = Object.keys(imgs), i = 0;
+    btn.disabled = true; btn.textContent = 'بيتحفظ…'; $('ghMsg').textContent = 'بنشر…';
+    function fail(msg) { btn.disabled = false; btn.textContent = 'انشر'; $('ghMsg').textContent = msg; toast(msg); }
     function next() {
       if (i >= keys.length) return pubJson(d);
       var k = keys[i++];
       gh('img/' + k, 'PUT', { message: 'Store: image ' + k, content: b64(imgs[k]), branch: BRANCH })
-        .then(function (r) { if (r.ok) next(); else { toast('فشل رفع صورة: ' + (r.j.message || '')); $('publishBtn').disabled = false; } });
+        .then(function (r) { if (r.ok) next(); else fail('فشل رفع صورة: ' + ghErr(r)); });
     }
     function pubJson(dd) {
-      var clean = { version: dd.version, updated: dd.updated, groups: dd.groups, items: dd.items };
-      gh('products.json', 'GET', undefined).then(function (r) { return r.ok ? r.j.sha : null; }).then(function (sha) {
+      var clean = { version: dd.version, updated: dd.updated, promo: dd.promo || { on: true, text: '' }, groups: dd.groups, items: dd.items };
+      gh('products.json', 'GET').then(function (r) { return r.ok ? r.j.sha : null; }).then(function (sha) {
         var body = { message: 'Store: publish products', content: btoa(unescape(encodeURIComponent(JSON.stringify(clean, null, 1)))), branch: BRANCH };
         if (sha) body.sha = sha;
         return gh('products.json', 'PUT', body);
       }).then(function (r) {
-        $('publishBtn').disabled = false;
-        if (r.ok) { localStorage.removeItem(KEY_DRAFT); toast('اتنشر — هيظهر للزباين في دقيقة'); setTimeout(function () { location.reload(); }, 1500); }
-        else toast('فشل النشر: ' + (r.j.message || ''));
+        if (!r.ok) return fail('النشر فشل: ' + ghErr(r));
+        var now = new Date(), hh = now.getHours(), mm = ('0' + now.getMinutes()).slice(-2);
+        var stamp = (hh % 12 || 12) + ':' + mm + (hh < 12 ? ' ص' : ' م');
+        localStorage.setItem(KEY_LAST, stamp);
+        localStorage.removeItem(KEY_DRAFT);
+        btn.disabled = false; btn.textContent = 'اتنشر ✓ ' + stamp;
+        $('ghMsg').textContent = 'آخر نشر: ' + stamp + ' — هيظهر للزباين في دقيقة';
+        toast('اتنشر ✓ — هيظهر للزباين في دقيقة');
+        setTimeout(function () { location.reload(); }, 2200);
       });
     }
     keys.length ? next() : pubJson(d);
