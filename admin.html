@@ -339,6 +339,7 @@ button.ghost{background:transparent}
     $('ghState').textContent = t ? 'مربوط ✓' : 'مش مربوط';
     var last = localStorage.getItem(KEY_LAST);
     $('ghMsg').textContent = last ? ('آخر نشر: ' + last) : '';
+    if ($('hdrNote')) $('hdrNote').textContent = t ? 'مربوط ✓ — جاهز للنشر' : 'اربط جيت هاب عشان تنشر';
   }
   $('ghConnect').onclick = function () {
     var v = $('ghToken').value.trim();
