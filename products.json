@@ -482,7 +482,11 @@
    "colors": [
     "أبيض"
    ],
-   "sizes": [],
+   "sizes": [
+    "38",
+    "39",
+    "40"
+   ],
    "price": null,
    "oldPrice": null,
    "desc": "",
