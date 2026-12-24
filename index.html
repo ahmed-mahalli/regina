@@ -1210,7 +1210,7 @@ __enhance();
   window.__decoratePdp = decoratePdp;
   window.addEventListener('hashchange', function () { setTimeout(decoratePdp, 60); });
 
-  fetch('products.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  fetch('products.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     .then(function (base) {
       var KEY = 'regina_feed_v1';
       function readCache() {
