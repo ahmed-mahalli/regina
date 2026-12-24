@@ -1328,30 +1328,49 @@ __enhance();
   window.__decoratePdp = decoratePdp;
   window.addEventListener('hashchange', function () { setTimeout(decoratePdp, 60); });
 
+  function overlay(base, rows) {
+    var byId = {};
+    rows.forEach(function (r) { byId[r.id] = r; });
+    var out = (base.items || []).map(function (b) {
+      var r = byId[b.id];
+      if (!r) return b;
+      var o = {}; for (var k in b) o[k] = b[k];
+      if (r.sizes && r.sizes.length) o.sizes = r.sizes;
+      if (r.colors && r.colors.length) o.colors = r.colors;
+      if (r.price != null) o.price = r.price;
+      if (r.oldPrice != null) o.oldPrice = r.oldPrice;
+      if (r.desc) o.desc = r.desc;
+      if (r.offerFrom) o.offerFrom = r.offerFrom;
+      if (r.offerTo) o.offerTo = r.offerTo;
+      if (r.hidden) o.hidden = true;
+      if (r.name && !b.name) o.name = r.name;
+      return o;
+    });
+    return { groups: base.groups, items: out, promo: base.promo };
+  }
+
   fetch('products.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     .then(function (base) {
+      if (!base || !base.items || !base.items.length) return;
+      if (!SHEET_CSV) { apply(base); return; }
       var KEY = 'regina_feed_v1';
       function readCache() {
-        try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); return (c && c.items && c.items.length) ? c : null; } catch (e) { return null; }
+        try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); return (c && c.rows && c.rows.length) ? c.rows : null; } catch (e) { return null; }
       }
-      function saveCache(items, promo) {
-        try { localStorage.setItem(KEY, JSON.stringify({ ts: new Date().toISOString(), items: items, promo: promo || null })); } catch (e) {}
+      function saveCache(rows) {
+        try { localStorage.setItem(KEY, JSON.stringify({ ts: new Date().toISOString(), rows: rows })); } catch (e) {}
       }
-      if (base && base.items && base.items.length) { apply(base); return; }
-      if (!SHEET_CSV) return;
-      var empty = { items: [] };
       fetch(SHEET_CSV, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; })
         .then(function (txt) {
-          var items = null;
-          try { items = txt ? sheetItems(txt, base || empty) : null; } catch (e) { items = null; }
-          var need = Math.max(1, Math.floor(((base && base.items ? base.items.length : 0)) * 0.5));
-          if (items && items.length >= need) {
-            saveCache(items, (base || {}).promo);
-            apply({ groups: (base || {}).groups || CAT.groups, items: items, promo: (base || {}).promo });
+          var rows = null;
+          try { rows = txt ? sheetItems(txt, base) : null; } catch (e) { rows = null; }
+          if (rows && rows.length >= Math.max(1, Math.floor(base.items.length * 0.5))) {
+            saveCache(rows);
+            apply(overlay(base, rows));
             return;
           }
           var cached = readCache();
-          if (cached) { apply({ groups: (base || {}).groups || CAT.groups, items: cached.items, promo: cached.promo || (base || {}).promo }); }
+          apply(cached ? overlay(base, cached) : base);
         });
     })
     .catch(function () {});
