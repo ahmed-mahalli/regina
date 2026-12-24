@@ -1,6 +1,23 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ريجينا للأحذية | Regina Shoes</title><meta name="theme-color" content="#0B1A2B">
+<meta name="description" content="ريجينا للأحذية — سنيكرز ولوفر وبوت وشنط. اختار موديلك واسأل عليه على واتساب. قوص، شارع البطحه.">
+<link rel="canonical" href="https://ahmed-mahalli.github.io/regina/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ريجينا للأحذية">
+<meta property="og:title" content="ريجينا للأحذية — سنيكرز ولوفر وبوت وشنط">
+<meta property="og:description" content="اختار موديلك واسأل عليه على واتساب. قوص، شارع البطحه.">
+<meta property="og:url" content="https://ahmed-mahalli.github.io/regina/">
+<meta property="og:image" content="https://ahmed-mahalli.github.io/regina/img/share.jpg">
+<meta property="og:image:secure_url" content="https://ahmed-mahalli.github.io/regina/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ريجينا للأحذية — Regina Shoes">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ريجينا للأحذية">
+<meta name="twitter:description" content="سنيكرز ولوفر وبوت وشنط — قوص">
+<meta name="twitter:image" content="https://ahmed-mahalli.github.io/regina/img/share.jpg">
 <link rel="icon" href="data:,">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="regina_icon_180.png">
@@ -507,10 +524,15 @@ document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
 
   function renderCheckout(items) {
     var s = saved(), body = document.getElementById('cartBody'), foot = document.getElementById('cartFoot');
+    var allPriced = true, totalSum = 0;
     var lines = items.map(function (it, n) {
       var p = item(it.id);
-      return (n + 1) + ') ' + p.name + (it.color ? ' — ' + it.color : '') + ' — الكمية: ' + it.qty;
+      var pr = (p.price != null && Number(p.price) > 0) ? Number(p.price) : null;
+      if (pr == null) allPriced = false; else totalSum += pr * it.qty;
+      return (n + 1) + ') ' + p.name + (it.color ? ' — ' + it.color : '') + ' — الكمية: ' + it.qty +
+        (pr != null ? ' — ' + pr + ' ج.م' : ' — السعر عند التواصل');
     }).join('\n');
+    if (allPriced && items.length) lines += '\n\nالإجمالي: ' + totalSum + ' ج.م';
     var nItems = count();
 
     body.innerHTML = '<div class="co"><h4>بيانات الطلب</h4>' +
@@ -1154,6 +1176,12 @@ __enhance();
 #fpanel .ff{border:1px solid rgba(11,26,43,.18);background:#FBF7F1;color:#0B1A2B;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px}
 #fpanel .ff.on{background:#0B1A2B;color:#fff;border-color:#0B1A2B}
 #fpanel .fn{margin:0;font-size:12px;color:#9aa3ad}
+#fsug{position:absolute;inset-inline:0;top:calc(100% + 6px);background:#fff;border:1px solid rgba(11,26,43,.12);border-radius:12px;box-shadow:0 14px 34px rgba(11,26,43,.14);z-index:60;overflow:hidden}
+#fsug button{display:block;width:100%;text-align:start;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid rgba(11,26,43,.06);font:inherit;font-size:13.5px;color:#0B1A2B;cursor:pointer}
+#fsug button:last-child{border-bottom:0}
+#fsug button:hover{background:#FBF7F1}
+#zoomov{position:fixed;inset:0;background:rgba(8,14,22,.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#zoomov img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 </style>
 <script>
 (function () {
@@ -1162,7 +1190,6 @@ __enhance();
     if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {}); }
     if (window.caches && caches.keys) { caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf('regina-shell') === 0) caches.delete(k); }); }).catch(function () {}); }
   } catch (e) {}
-  var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1DPkAEe_BAYPgOXX5tr8yv3OGXD-cXBTui0XytxZHBxw/gviz/tq?tqx=out:csv&gid=0';
   var COLS = ['id','name','category','colors','sizes','price','oldPrice','description','offerFrom','offerTo','visible'];
   function parseCsv(text) {
     var rows = [], row = [], cur = '', q = false;
@@ -1320,50 +1347,57 @@ __enhance();
   window.__decoratePdp = decoratePdp;
   window.addEventListener('hashchange', function () { setTimeout(decoratePdp, 60); });
 
-  function overlay(base, rows) {
-    var byId = {};
-    rows.forEach(function (r) { byId[r.id] = r; });
-    var out = (base.items || []).map(function (b) {
-      var r = byId[b.id];
-      if (!r) return b;
-      var o = {}; for (var k in b) o[k] = b[k];
-      if (r.sizes && r.sizes.length) o.sizes = r.sizes;
-      if (r.colors && r.colors.length) o.colors = r.colors;
-      if (r.price != null) o.price = r.price;
-      if (r.oldPrice != null) o.oldPrice = r.oldPrice;
-      if (r.desc) o.desc = r.desc;
-      if (r.offerFrom) o.offerFrom = r.offerFrom;
-      if (r.offerTo) o.offerTo = r.offerTo;
-      if (r.hidden) o.hidden = true;
-      if (r.name && !b.name) o.name = r.name;
-      return o;
-    });
-    return { groups: base.groups, items: out, promo: base.promo };
-  }
+  /* ---- اقتراحات البحث + تكبير الصورة ---- */
+  (function () {
+    var inp = document.getElementById('fq');
+    if (inp) {
+      var box = document.createElement('div'); box.id = 'fsug'; box.hidden = true;
+      inp.parentNode.style.position = 'relative';
+      inp.parentNode.appendChild(box);
+      function hide() { box.hidden = true; box.innerHTML = ''; }
+      inp.addEventListener('input', function () {
+        var v = (inp.value || '').trim().toLowerCase();
+        if (v.length < 2) { hide(); return; }
+        var hits = C.items.filter(function (x) { return (x.name || '').toLowerCase().indexOf(v) > -1; }).slice(0, 6);
+        if (!hits.length) { hide(); return; }
+        box.innerHTML = hits.map(function (x) { return '<button type="button" data-go="' + x.id + '">' + x.name + '</button>'; }).join('');
+        box.hidden = false;
+      });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-go]'); if (!b) return;
+        location.hash = '#p=' + b.getAttribute('data-go');
+        inp.value = ''; hide();
+      });
+      document.addEventListener('click', function (e) { if (!e.target.closest('#fsug') && e.target !== inp) hide(); });
+    }
+    var mi = document.getElementById('mainImgEl');
+    if (mi) {
+      mi.style.cursor = 'zoom-in';
+      mi.addEventListener('click', function () {
+        var src = mi.getAttribute('src');
+        if (!src) return;
+        var ov = document.createElement('div'); ov.id = 'zoomov';
+        ov.innerHTML = '<img src="' + src + '" alt="">';
+        ov.addEventListener('click', function () { ov.remove(); });
+        document.body.appendChild(ov);
+      });
+    }
+  })();
 
-  fetch('products.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  var KEY_GOOD = 'regina_good_v1';
+  try { localStorage.removeItem('regina_feed_v1'); } catch (e) {}
+  function applyFeed(base) {
+    try { localStorage.setItem(KEY_GOOD, JSON.stringify({ ts: Date.now(), data: base })); } catch (e) {}
+    apply(base);
+  }
+  fetch('products.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; })
     .then(function (base) {
-      if (!base || !base.items || !base.items.length) return;
-      if (!SHEET_CSV) { apply(base); return; }
-      var KEY = 'regina_feed_v1';
-      function readCache() {
-        try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); return (c && c.rows && c.rows.length) ? c.rows : null; } catch (e) { return null; }
-      }
-      function saveCache(rows) {
-        try { localStorage.setItem(KEY, JSON.stringify({ ts: new Date().toISOString(), rows: rows })); } catch (e) {}
-      }
-      fetch(SHEET_CSV, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; })
-        .then(function (txt) {
-          var rows = null;
-          try { rows = txt ? sheetItems(txt, base) : null; } catch (e) { rows = null; }
-          if (rows && rows.length >= Math.max(1, Math.floor(base.items.length * 0.5))) {
-            saveCache(rows);
-            apply(overlay(base, rows));
-            return;
-          }
-          var cached = readCache();
-          apply(cached ? overlay(base, cached) : base);
-        });
+      if (base && base.items && base.items.length) { applyFeed(base); return; }
+      var cached = null;
+      try { var c = JSON.parse(localStorage.getItem(KEY_GOOD) || 'null'); cached = c && c.data; } catch (e) {}
+      if (cached && cached.items && cached.items.length) apply(cached);
     })
     .catch(function () {});
 })();
