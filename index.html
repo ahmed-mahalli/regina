@@ -1058,6 +1058,10 @@ __enhance();
 <script>
 (function () {
   var GNAME = {};
+  try {
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {}); }
+    if (window.caches && caches.keys) { caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf('regina-shell') === 0) caches.delete(k); }); }).catch(function () {}); }
+  } catch (e) {}
   var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1DPkAEe_BAYPgOXX5tr8yv3OGXD-cXBTui0XytxZHBxw/gviz/tq?tqx=out:csv&gid=0';
   var COLS = ['id','name','category','colors','sizes','price','oldPrice','description','offerFrom','offerTo','visible'];
   function parseCsv(text) {
