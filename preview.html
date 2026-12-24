@@ -987,9 +987,9 @@ function __enhance() {
   bar.querySelector('.wrap').appendChild(frow);
   bar.querySelector('.wrap').appendChild(fpanel);
 
-  function group(title, chipsHtml, note) {
-    return '<div class="fg"><h4>' + title + '</h4>' +
-      (chipsHtml ? '<div class="fc">' + chipsHtml + '</div>' : '<p class="fn">' + note + '</p>') + '</div>';
+  function group(title, chipsHtml) {
+    if (!chipsHtml) return '';
+    return '<div class="fg"><h4>' + title + '</h4><div class="fc">' + chipsHtml + '</div></div>';
   }
   var sizeHtml = sizesArr.map(function (z) { return '<button type="button" class="ff" data-t="s" data-v="' + z.replace(/"/g, '&quot;') + '">' + z + '</button>'; }).join('');
   var colorHtml = colorsArr.map(function (c) { return '<button type="button" class="ff" data-t="c" data-v="' + c.replace(/"/g, '&quot;') + '">' + c + '</button>'; }).join('');
@@ -1010,9 +1010,10 @@ function __enhance() {
     }).join('');
   }
   fpanel.innerHTML =
-    group('المقاس', sizeHtml, 'مفيش مقاسات متسجلة للموديلات دلوقتي — هتظهر هنا أول ما تتكتب في الشيت.') +
-    group('اللون', colorHtml, 'مفيش ألوان متسجلة.') +
-    group('السعر', priceHtml, 'الأسعار لسه مش منشورة — كل الموديلات «السعر عند التواصل».');
+    group('المقاس', sizeHtml) +
+    group('اللون', colorHtml) +
+    group('السعر', priceHtml);
+  if (!fpanel.children.length) { frow.style.display = 'none'; }
 
   document.getElementById('ftoggle').onclick = function () {
     fpanel.hidden = !fpanel.hidden;
