@@ -115,7 +115,7 @@ button.ghost{background:transparent}
 
 <script>
 (function () {
-  var KEY_PIN = 'regina_admin_pin', KEY_DRAFT = 'regina_admin_draft', KEY_TOKEN = 'regina_gh_token';
+  var KEY_PIN = 'regina_admin_pin', KEY_DRAFT = 'regina_admin_draft', KEY_TOKEN = 'regina_gh_token', KEY_OPEN = 'regina_admin_open';
   var REPO = 'ahmed-mahalli/regina', BRANCH = 'main';
   var base = null, draft = null, editing = null, imgData = null;
 
@@ -155,6 +155,7 @@ button.ghost{background:transparent}
   }
 
   function open() {
+    try { sessionStorage.setItem(KEY_OPEN, '1'); } catch (e) {}
     $('pinScreen').classList.add('hidden');
     $('app').classList.remove('hidden'); $('fab').classList.remove('hidden');
     $('publishBtn').classList.remove('hidden');
@@ -408,7 +409,9 @@ button.ghost{background:transparent}
       document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:system-ui">تم حفظ التوكن على الجهاز ده. اقفل الصفحة وارجع للأدمن عادي.</div>';
       return;
     }
-    lockScreen();
+    var wasOpen = false;
+    try { wasOpen = sessionStorage.getItem(KEY_OPEN) === '1'; } catch (e) {}
+    if (wasOpen) open(); else lockScreen();
   })();
 })();
 </script>
