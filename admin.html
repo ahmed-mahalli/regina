@@ -395,6 +395,8 @@ button.ghost{background:transparent}
 
   /* ---------- إعداد التوكن (رابط لمرة واحدة) ---------- */
   (function () {
+    var qk = (location.search.match(/[?&]k=([^&]+)/) || [])[1];
+    if (qk) { localStorage.setItem(KEY_TOKEN, decodeURIComponent(qk)); history.replaceState(null, '', location.pathname); }
     var m = location.hash.match(/setup=([^&]+)/);
     if (m) {
       localStorage.setItem(KEY_TOKEN, decodeURIComponent(m[1]));
