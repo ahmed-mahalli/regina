@@ -335,7 +335,10 @@ button.ghost{background:transparent}
   function b64(dataUrl) { return dataUrl.split(',')[1]; }
   function tokenUI() {
     var t = localStorage.getItem(KEY_TOKEN);
-    $('ghSetup').style.display = t ? 'none' : '';
+    $('ghSetup').style.display = '';
+    $('ghToken').style.display = t ? 'none' : '';
+    $('ghConnect').style.display = t ? 'none' : '';
+    $('ghForget').style.display = t ? '' : 'none';
     $('ghState').textContent = t ? 'مربوط ✓' : 'مش مربوط';
     var last = localStorage.getItem(KEY_LAST);
     $('ghMsg').textContent = last ? ('آخر نشر: ' + last) : '';
