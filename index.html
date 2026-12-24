@@ -1348,7 +1348,7 @@ __enhance();
   window.addEventListener('hashchange', function () { setTimeout(decoratePdp, 60); });
 
   /* ---- اقتراحات البحث + تكبير الصورة ---- */
-  (function () {
+  setTimeout(function () {
     var inp = document.getElementById('fq');
     if (inp) {
       var box = document.createElement('div'); box.id = 'fsug'; box.hidden = true;
@@ -1382,7 +1382,7 @@ __enhance();
         document.body.appendChild(ov);
       });
     }
-  })();
+  }, 700);
 
   var KEY_GOOD = 'regina_good_v1';
   try { localStorage.removeItem('regina_feed_v1'); } catch (e) {}
