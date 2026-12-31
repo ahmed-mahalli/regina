@@ -1,5 +1,5 @@
-/* ريجينا للأحذية — قشرة التطبيق (offline shell) v2 */
-const CACHE = 'regina-shell-v2';
+/* ريجينا للأحذية — قشرة التطبيق (offline shell) v3 */
+const CACHE = 'regina-shell-v3';
 const SHELL = ['./preview.html', './regina_icon_180.png', './regina_icon_192.png', './regina_icon_512.png', './img/hero.jpg'];
 
 self.addEventListener('install', function (e) {
