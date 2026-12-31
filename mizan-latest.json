@@ -1,16 +1,15 @@
 {
-  "version": "0.2.4",
-  "at": "2026-12-26T00:56:00Z",
-  "notes": "تحديث من داخل البرنامج: بينزّل ملف تغييرات صغير (1.1 ميجا) بدل النسخة الكاملة (146 ميجا)، وبيعمل نسخة احتياطية قبل التحديث.",
+  "version": "0.2.5",
+  "notes": "استيراد فاتورة المورد من PDF (قراءة عربي أوفلاين + شاشة مراجعة ومطابقة) + قارئ PDF بيتحمّل عند الحاجة + تنضيف اسم المنتج.",
   "patch": {
-    "from": "0.2.3",
-    "url": "https://github.com/ahmed-mahalli/regina/releases/download/mizan-v0.2.4/mizan-patch-0.2.4.zip",
-    "sha256": "29d7092011a757931ef0d3fcf35d3c3a8e688e679473d28149542a766adf1ef5",
-    "size": 1160755
+    "from": "0.2.4",
+    "url": "https://github.com/ahmed-mahalli/regina/releases/download/mizan-v0.2.5/mizan-patch-0.2.5.zip",
+    "sha256": "478339e839caa44a26efd0c0d2bcc24c252ea6852b7b7331665dc2b820d859a3",
+    "size": 1163688
   },
   "full": {
-    "url": "https://github.com/ahmed-mahalli/regina/releases/download/mizan-v0.2.4/Mizan-Setup-0.2.4.exe",
-    "sha256": "e6f940d3168ef43b30eea6dc6430b993ea206e3ac6d3602f0251b64c4c7e21f2",
-    "size": 146153479
+    "url": "https://github.com/ahmed-mahalli/regina/releases/download/mizan-v0.2.5/Mizan-Setup-0.2.5.exe",
+    "sha256": "6b7a0a8dd55816d0ecb45c33bfbc75bfcdd5c42359110b90909a722ccb088653",
+    "size": 147041194
   }
 }
